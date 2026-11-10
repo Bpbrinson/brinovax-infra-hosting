@@ -1,0 +1,70 @@
+# BrinovaX Hosting — MVP Definition
+
+> Status: Scope defined in Phase 0. Not yet delivered.
+
+## 1. MVP Goal
+
+Serve **one static website**, owned by BrinovaX, over HTTPS on a custom domain, from a private S3 bucket behind CloudFront, with infrastructure fully managed by Terraform and deployments fully automated by GitHub Actions, across separate development and production environments.
+
+If that works end to end, the platform pattern is proven and can be modularized for customers.
+
+## 2. In Scope
+
+### Infrastructure (Terraform)
+- Remote-state S3 bucket with versioning, encryption, Block Public Access, HTTPS-only policy, and native S3 lockfile locking.
+- One private S3 bucket per environment (dev, prod).
+- One CloudFront distribution per environment using Origin Access Control.
+- Bucket policies restricting reads to the matching distribution ARN.
+- ACM certificate in `us-east-1`, DNS-validated.
+- DNS records for the preview hostname (dev) and the customer-facing hostname (prod), on a domain BrinovaX controls.
+
+### Identity
+- GitHub Actions OIDC provider in AWS.
+- Three IAM roles: Terraform provisioning, dev deploy, prod deploy.
+- Trust policies pinned to the repository and environment.
+- Permissions policies scoped to specific resource ARNs.
+
+### CI/CD (GitHub Actions)
+- `terraform fmt`, `validate`, and `plan` on infrastructure pull requests.
+- Frontend test and build.
+- Automatic deployment to dev.
+- Approval-gated deployment to prod, backed by IAM and repository protections.
+- Cache invalidation after deploy.
+- Post-deployment verification (HTTP status, content check).
+- Documented rollback procedure.
+
+### Operations
+- AWS Budgets alerts at the thresholds in [COST_MANAGEMENT.md](COST_MANAGEMENT.md).
+- Documentation of architecture, decisions, cost, and progress.
+
+## 3. Out of Scope for MVP
+
+| Excluded | Reason | Revisit in |
+|---|---|---|
+| Dynamic / server-side applications, databases | Needs compute and data services; static-first proves the pattern cheaply | Post-Phase 10 |
+| Customer portal | Requires auth, backend, and billing | Phase 10 |
+| Billing and subscriptions | Business layer, not infrastructure | Phase 10 |
+| Automated customer onboarding | Needs modules first | Phase 7-8 |
+| Multiple customers | Single BrinovaX site proves the pattern | Phase 8 |
+| Multi-account AWS Organizations | Added complexity before it is needed | Phase 9+ |
+| WAF, Shield Advanced | Cost; evaluate against real threat model | Phase 9 |
+| External-registrar customer domains | MVP uses a domain we control | Phase 4 design, Phase 8 delivery |
+
+## 4. Acceptance Criteria
+
+The MVP is complete when **all** of the following are demonstrated, not assumed:
+
+1. `curl -I https://<dev-host>` and `https://<prod-host>` return `200` with a valid certificate.
+2. Direct access to any S3 object URL returns `403`.
+3. The dev deploy role cannot write to the prod bucket or invalidate the prod distribution (verified by a failing test, not by reading the policy).
+4. A workflow run from an unauthorized branch or without approval cannot deploy to prod.
+5. Terraform state is stored remotely, encrypted, versioned, and a concurrent `terraform apply` is blocked by the lockfile.
+6. A commit to the dev branch results in an automated dev deployment with no manual steps.
+7. A production deployment can be rolled back to the previous version using the documented procedure.
+8. Budget alerts are confirmed to fire (test with a low temporary threshold or confirm the subscription email).
+9. All of the above are documented, and the maintainer can explain each design decision without reference material.
+
+## 5. Non-Goals
+
+- Speed of delivery over understanding. The maintainer must be able to rebuild this independently.
+- Feature completeness over security. Least privilege is enforced from the first resource.

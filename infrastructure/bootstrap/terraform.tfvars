@@ -1,0 +1,1 @@
+aws_s3_state_bucket = "brinovax-state-bucket-7598"
