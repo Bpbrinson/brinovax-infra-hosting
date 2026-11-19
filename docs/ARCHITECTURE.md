@@ -99,13 +99,16 @@ A compromised or misconfigured deployment for one customer must not be able to t
 ## 7. Terraform Layout
 
 ```text
-infrastructure/
-├── bootstrap/        # Creates the remote-state bucket. Uses LOCAL state. Run once.
-├── environments/
-│   ├── dev/
-│   └── prod/
-└── modules/          # Reusable building blocks (Phase 7)
+bootstrap/                      # Creates the remote-state bucket; its own state migrated into that bucket (ADR-014)
+modules/
+└── s3-static-site/             # Reusable building blocks (Phase 7)
+customers/
+└── <customer>/
+    ├── dev/                    # One root configuration per customer per environment
+    └── prod/                   # State key: customers/<customer>/<env>/terraform.tfstate
 ```
+
+Layout decision 2026-11-17: no `infrastructure/` prefix; the three folders live at the repository root.
 
 ### Remote state
 

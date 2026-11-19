@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Brandon Brinson — Systems &amp; Cloud Engineer | AWS, Linux, Terraform</title>
+
+  <!-- Primary Meta -->
+  <meta name="description" content="Systems and Cloud Engineer with 6+ years supporting enterprise infrastructure, production RHEL systems, and AWS environments. AWS Certified Solutions Architect – Associate. Terraform, Docker, GitHub Actions, Python and Bash." />
+  <meta name="keywords" content="Systems Engineer, Cloud Engineer, AWS Solutions Architect, Linux, RHEL, Terraform, Docker, GitHub Actions, Python, Bash, Brandon Brinson, Suwanee Georgia" />
+  <meta name="author" content="Brandon Brinson" />
+  <meta name="theme-color" content="#f97316" />
+  <meta name="robots" content="index, follow" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Brandon Brinson — Systems &amp; Cloud Engineer" />
+  <meta property="og:description" content="Systems and Cloud Engineer. Production Linux, AWS, Terraform, and CI/CD automation. AWS Certified Solutions Architect – Associate." />
+  <meta property="og:url" content="https://portfolio.brinovax.com/" />
+  <meta property="og:site_name" content="Brandon Brinson Portfolio" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Brandon Brinson — Systems &amp; Cloud Engineer" />
+  <meta name="twitter:description" content="Systems &amp; Cloud Engineer. Linux. AWS. Terraform. CI/CD." />
+
+  <!-- Canonical -->
+  <link rel="canonical" href="https://portfolio.brinovax.com/" />
+
+  <!-- Favicon (inline SVG — no extra request) -->
+  <link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23f97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>' />
+
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Structured data — Person schema for Google rich results -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Brandon Brinson",
+    "jobTitle": "Systems & Cloud Engineer",
+    "description": "Systems and Cloud Engineer with 6+ years supporting enterprise infrastructure, production Linux systems, and AWS environments. AWS Certified Solutions Architect – Associate.",
+    "url": "https://portfolio.brinovax.com",
+    "email": "mailto:bpbrinson@brinovax.com",
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Suwanee",
+      "addressRegion": "GA",
+      "addressCountry": "US"
+    },
+    "sameAs": [
+      "https://www.linkedin.com/in/brandon-brinson-771b52139",
+      "https://github.com/Bpbrinson"
+    ],
+    "knowsAbout": [
+      "Amazon Web Services",
+      "Terraform",
+      "Linux Administration",
+      "Red Hat Enterprise Linux",
+      "Docker",
+      "GitHub Actions",
+      "CI/CD",
+      "Python",
+      "Bash",
+      "Active Directory",
+      "Microsoft Intune"
+    ],
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Georgia Southern University" },
+    "hasCredential": [
+      { "@type": "EducationalOccupationalCredential", "name": "AWS Certified Solutions Architect – Associate", "credentialCategory": "certificate" },
+      { "@type": "EducationalOccupationalCredential", "name": "AWS Certified Cloud Practitioner", "credentialCategory": "certificate" },
+      { "@type": "EducationalOccupationalCredential", "name": "Cisco CCNA 200-301", "credentialCategory": "certificate" }
+    ]
+  }
+  </script>
+</head>
+<body>
+
+<!-- Accessibility: skip link -->
+<a href="#main" class="skip-link">Skip to main content</a>
+
+<!-- NAV -->
+<nav aria-label="Primary">
+  <a class="nav-logo" href="#" aria-label="Brandon Brinson — Home">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+    Brandon Brinson
+  </a>
+  <button class="nav-toggle" onclick="document.querySelector('.nav-links').classList.toggle('open')" aria-label="Toggle menu" aria-expanded="false">
+    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#projects">Projects</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#contact">Contact</a></li>
+    <li><a href="resume.pdf" class="nav-resume" target="_blank" rel="noopener" download>
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      Resume
+    </a></li>
+  </ul>
+</nav>
+
+<main id="main">
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="hero-blob1" aria-hidden="true"></div>
+  <div class="hero-blob2" aria-hidden="true"></div>
+  <div class="hero-inner">
+    <div class="hero-badges-row">
+      <div class="hero-badge">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+        AWS Certified Solutions Architect
+      </div>
+    </div>
+    <h1 class="hero-name">
+      Brandon
+      <span class="gradient">Brinson</span>
+    </h1>
+    <p class="hero-subtitle">Systems &amp; Cloud Engineer &middot; AWS Solutions Architect &ndash; Associate</p>
+    <div class="hero-badge hero-badge-remote">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      Open to remote opportunities (US)
+    </div>
+    <p class="hero-desc">6+ years keeping enterprise infrastructure, production Linux systems, and AWS environments running. I troubleshoot production issues, build repeatable infrastructure with Terraform, and automate deployments with GitHub Actions.</p>
+    <div class="hero-btns">
+      <a href="#projects" class="btn-primary">View Projects</a>
+      <a href="resume.pdf" class="btn-outline" target="_blank" rel="noopener" download>
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" style="margin-right:6px;vertical-align:-3px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download Resume
+      </a>
+      <a href="#contact" class="btn-ghost">Get in Touch →</a>
+    </div>
+    <div class="hero-tech">
+      <span class="hero-tech-label">Stack:</span>
+      <span class="hero-tech-item">AWS</span>
+      <span class="hero-tech-item">Linux / RHEL</span>
+      <span class="hero-tech-item">Terraform</span>
+      <span class="hero-tech-item">Docker</span>
+      <span class="hero-tech-item">GitHub Actions</span>
+      <span class="hero-tech-item">Python</span>
+      <span class="hero-tech-item">Bash</span>
+    </div>
+  </div>
+  <a href="#about" class="scroll-ind" aria-label="Scroll to About section">
+    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+  </a>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-text">
+        <span class="section-label">About Me</span>
+        <h2 class="section-title">Infrastructure that <span class="gradient">quietly just works</span></h2>
+        <p>I'm a Systems and Cloud Engineer based in Suwanee, Georgia, with 6+ years supporting enterprise infrastructure, production applications, and cloud environments. Day to day I monitor and troubleshoot RHEL production systems running Java applications, and I support identity and endpoints for an 8,000+ user enterprise.</p>
+        <p>Through BrinovaX, my cloud and web practice, I design serverless AWS architectures and turn them into reusable Terraform modules with separate dev and prod state, deployed by GitHub Actions pipelines. I care most about production troubleshooting and Infrastructure as Code: find the root cause, fix it, then make sure nobody has to do it by hand again.</p>
+        <p>B.S. in Information Technology, Georgia Southern University (Magna Cum Laude, 3.8 GPA).</p>
+        <div class="about-badges">
+          <span class="about-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            Suwanee, GA
+          </span>
+          <span class="about-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            Magna Cum Laude
+          </span>
+          <span class="about-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+            Full-Stack Cloud
+          </span>
+          <span class="about-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            Available immediately
+          </span>
+        </div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-value" data-count="6" data-suffix="+">0+</div><div class="stat-label">Years in Systems &amp; Cloud</div></div>
+        <div class="stat-card"><div class="stat-value" data-count="8000" data-suffix="+" data-abbr="k">0+</div><div class="stat-label">Enterprise Users Supported</div></div>
+        <div class="stat-card"><div class="stat-value" data-count="20" data-suffix="+">0+</div><div class="stat-label">Production RHEL Systems Monitored</div></div>
+        <div class="stat-card"><div class="stat-value" data-count="750" data-suffix="+">0+</div><div class="stat-label">Mobile Devices Managed in Intune</div></div>
+      </div>
+    </div>
+
+    <!-- Focus areas / currently exploring -->
+    <div class="focus-strip">
+      <div class="focus-label">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/></svg>
+        Currently exploring
+      </div>
+      <div class="focus-items">
+        <span class="focus-item">Kubernetes / EKS</span>
+        <span class="focus-item">GitOps with ArgoCD</span>
+        <span class="focus-item">Event-driven architecture</span>
+        <span class="focus-item">Observability (OTel, CloudWatch)</span>
+        <span class="focus-item">AWS SAA → SAP</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:64px">
+      <span class="section-label">Portfolio</span>
+      <h2 class="section-title">Cloud Projects</h2>
+      <p class="section-sub">A collection of AWS infrastructure projects showcasing serverless architectures, migrations, and automation. Every project is fully provisioned with Terraform and includes a working GitHub repository.</p>
+    </div>
+
+    <div class="projects-grid">
+      <div class="project-card" role="link" tabindex="0" data-href="project-1.html">
+        <div class="project-thumb" aria-hidden="true">⚡</div>
+        <div class="project-body">
+          <span class="project-featured">Featured</span>
+          <h3 class="project-title">Static Site + CloudFront CDN, Provisioned with Terraform</h3>
+          <p class="project-desc">Production-ready static hosting on S3 with a private origin, CloudFront edge delivery, HTTPS via ACM, custom domain via Route 53, and a GitHub Actions pipeline that syncs and invalidates on every push.</p>
+          <div class="project-metrics">
+            <div class="metric"><span class="metric-value">&lt;100ms</span><span class="metric-label">Edge TTFB</span></div>
+            <div class="metric"><span class="metric-value">~$1/mo</span><span class="metric-label">Run Cost</span></div>
+            <div class="metric"><span class="metric-value">100%</span><span class="metric-label">IaC Coverage</span></div>
+          </div>
+          <div class="project-tags">
+            <span class="tag">S3</span><span class="tag">CloudFront</span><span class="tag">Route 53</span><span class="tag">ACM</span><span class="tag">Terraform</span><span class="tag">GitHub Actions</span>
+          </div>
+          <div class="project-links">
+            <span class="project-link">View case study →</span>
+            <a href="https://github.com/Bpbrinson/project-1-s3-website.git" class="project-link" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="View Static Site project on GitHub">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="project-card" role="link" tabindex="0" data-href="project-2.html">
+        <div class="project-thumb" aria-hidden="true">📧</div>
+        <div class="project-body">
+          <span class="project-featured">Featured</span>
+          <h3 class="project-title">Serverless Contact API with Lambda, SES &amp; API Gateway</h3>
+          <p class="project-desc">Fully serverless contact-form backend: Lambda handles validation and spam filtering, SES delivers verified email, API Gateway exposes the HTTP endpoint, all wired with least-privilege IAM and reproducible via Terraform.</p>
+          <div class="project-metrics">
+            <div class="metric"><span class="metric-value">&lt;200ms</span><span class="metric-label">P95 Latency</span></div>
+            <div class="metric"><span class="metric-value">$0</span><span class="metric-label">Free Tier</span></div>
+            <div class="metric"><span class="metric-value">0</span><span class="metric-label">Servers to Patch</span></div>
+          </div>
+          <div class="project-tags">
+            <span class="tag">Lambda</span><span class="tag">API Gateway</span><span class="tag">SES</span><span class="tag">Terraform</span><span class="tag">Python</span><span class="tag">Serverless</span>
+          </div>
+          <div class="project-links">
+            <span class="project-link">View case study →</span>
+            <a href="https://github.com/Bpbrinson/project-2-ses-contact-form.git" class="project-link" target="_blank" rel="noopener" onclick="event.stopPropagation()" aria-label="View Serverless Contact API on GitHub">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/></svg>
+              GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roadmap card — signals continuous learning without needing to ship a third project today -->
+      <div class="project-card project-roadmap" aria-label="Next project — coming soon">
+        <div class="project-thumb project-thumb-roadmap" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12 2v4"/><path d="M12 18v4"/><path d="m4.93 4.93 2.83 2.83"/><path d="m16.24 16.24 2.83 2.83"/><path d="M2 12h4"/><path d="M18 12h4"/><path d="m4.93 19.07 2.83-2.83"/><path d="m16.24 7.76 2.83-2.83"/></svg>
+        </div>
+        <div class="project-body">
+          <span class="project-featured project-roadmap-tag">In Progress</span>
+          <h3 class="project-title">Multi-Environment EKS Cluster with GitOps</h3>
+          <p class="project-desc">Building an EKS cluster provisioned with Terraform, application deployments driven by ArgoCD, and observability via Prometheus + Grafana. Coming soon — follow along on GitHub.</p>
+          <div class="project-tags">
+            <span class="tag">EKS</span><span class="tag">ArgoCD</span><span class="tag">Helm</span><span class="tag">Prometheus</span><span class="tag">Terraform</span>
+          </div>
+          <div class="project-links">
+            <a href="https://github.com/Bpbrinson" class="project-link" target="_blank" rel="noopener" aria-label="View GitHub profile">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/></svg>
+              Follow on GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:64px">
+      <span class="section-label">Career</span>
+      <h2 class="section-title">Professional Experience</h2>
+      <p class="section-sub">Impact over responsibilities. Metrics where I have them.</p>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-period">May 2024 &mdash; Present</div>
+          <div class="tl-title">Operations Support Engineer</div>
+          <div class="tl-company">Practical Labs</div>
+          <ul class="tl-list">
+            <li>Monitor 20+ RHEL production systems supporting Java applications; triage dashboard and email alerts, perform first-line Linux remediation, and escalate issues with documented findings</li>
+            <li>Redesigned a Python, JSON, and JavaScript monitoring dashboard that converted legacy HTML reports into an alerts-first interface, improving critical-issue visibility and incident navigation</li>
+            <li>Troubleshoot Linux production incidents by analyzing logs, processes, services, and resource utilization, then perform approved remediation or escalate recurring issues</li>
+            <li>Triage support tickets by correlating logs, error frequency, timestamps, and surrounding events to isolate failure points and give developers actionable findings</li>
+            <li>Containerized the monitoring dashboard with Docker Compose, bind mounts, and an automated refresh loop to continuously regenerate dashboard data</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-period">Jan 2025 &mdash; Present</div>
+          <div class="tl-title">Cloud &amp; Web Solutions Engineer (Founder)</div>
+          <div class="tl-company">BrinovaX</div>
+          <ul class="tl-list">
+            <li>Design serverless AWS web architectures with S3, CloudFront, Route 53, ACM, API Gateway, Lambda, and SES for static sites, HTTPS, custom domains, and forms</li>
+            <li>Built reusable Terraform modules with client-specific variables and separate state to standardize repeatable dev and production AWS deployments</li>
+            <li>Built GitHub Actions CI/CD workflows using OIDC IAM authentication, S3 sync, CloudFront invalidation, Terraform validation, and post-deployment health checks</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-period">May 2021 &mdash; Present</div>
+          <div class="tl-title">System Administrator</div>
+          <div class="tl-company">Avantor &middot; Suwanee, GA</div>
+          <ul class="tl-list">
+            <li>Supported Active Directory for 8,000+ users by resolving account and authentication issues, managing security groups, and provisioning role-based application access</li>
+            <li>Managed 750+ mobile devices through Intune, supporting enrollment, access provisioning, compliance remediation, passcode resets, and device wipes</li>
+            <li>Troubleshot Windows, network, VPN, and application-access issues across enterprise endpoints and infrastructure</li>
+            <li>Supported Citrix-to-Windows 365 migration across six sites by configuring endpoints, validating Cloud PC performance, and resolving post-migration issues</li>
+            <li>Supported SQL Server migration to AWS RDS by coordinating requirements, validating ODBC connectivity, reconfiguring Workbench, and troubleshooting connectivity issues</li>
+          </ul>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-period">Aug 2020 &mdash; Dec 2023</div>
+          <div class="tl-title">Technical Engineer (Part-Time)</div>
+          <div class="tl-company">Brintek Consulting &middot; Suwanee, GA</div>
+          <ul class="tl-list">
+            <li>Configured Cisco network environments, creating VLANs for workstations and printers and supporting wireless connectivity, security, and access-point performance</li>
+            <li>Administered Entra ID accounts by provisioning users, managing group access, resetting credentials, and supporting MFA and endpoint enrollment</li>
+            <li>Provided infrastructure support by troubleshooting endpoints, connectivity, printers, local DNS, VLAN access, and cloud-storage permissions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:48px">
+      <span class="section-label">Credentials</span>
+      <h2 class="section-title">Certifications &amp; Skills</h2>
+    </div>
+    <div class="certs-grid">
+      <div class="cert-card aws">
+        <div class="cert-badge">AWS</div>
+        <div class="cert-icon aws-bg" aria-hidden="true">☁️</div>
+        <div class="cert-name">AWS Solutions Architect &mdash; Associate</div>
+        <div class="cert-issuer">Amazon Web Services</div>
+        <div class="cert-date">Issued 02/2026 · Valid until 02/2029 · FDXHMS51ZEBEQRWQ</div>
+      </div>
+      <div class="cert-card aws">
+        <div class="cert-badge">AWS</div>
+        <div class="cert-icon aws-bg" aria-hidden="true">☁️</div>
+        <div class="cert-name">AWS Cloud Practitioner</div>
+        <div class="cert-issuer">Amazon Web Services</div>
+        <div class="cert-date">Issued 10/2022 · Valid until 02/2029 · GL1K47T1ZFQ11VWQ</div>
+      </div>
+      <div class="cert-card other">
+        <div class="cert-icon other-bg" aria-hidden="true">🔒</div>
+        <div class="cert-name">CCNA 200-301</div>
+        <div class="cert-issuer">Cisco</div>
+        <div class="cert-date">Issued 02/2021 · CSCO13515102</div>
+      </div>
+    </div>
+    <div class="skills-grid">
+      <div class="skill-card">
+        <div class="skill-icon" aria-hidden="true">☁️</div>
+        <div class="skill-title">Cloud (AWS)</div>
+        <ul class="skill-list">
+          <li>S3, CloudFront, Route 53, ACM</li>
+          <li>API Gateway, Lambda, SES</li>
+          <li>EC2, RDS</li>
+          <li>IAM</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon" aria-hidden="true">🚀</div>
+        <div class="skill-title">IaC &amp; Automation</div>
+        <ul class="skill-list">
+          <li>Terraform</li>
+          <li>GitHub Actions CI/CD</li>
+          <li>Python</li>
+          <li>Bash</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon" aria-hidden="true">⚙️</div>
+        <div class="skill-title">Containers &amp; Source Control</div>
+        <ul class="skill-list">
+          <li>Docker</li>
+          <li>Docker Compose</li>
+          <li>Git</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon" aria-hidden="true">🖥️</div>
+        <div class="skill-title">Systems &amp; Identity</div>
+        <ul class="skill-list">
+          <li>Linux (RHEL)</li>
+          <li>Windows</li>
+          <li>Active Directory</li>
+          <li>Microsoft Entra ID (Azure AD)</li>
+          <li>Microsoft Intune</li>
+        </ul>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon" aria-hidden="true">🌐</div>
+        <div class="skill-title">Networking</div>
+        <ul class="skill-list">
+          <li>TCP/IP, DNS</li>
+          <li>VLANs, VPN</li>
+          <li>Cisco Switching</li>
+          <li>Wireless Networking</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="container">
+    <div class="text-center" style="margin-bottom:48px">
+      <span class="section-label">Contact</span>
+      <h2 class="section-title">Let's Connect</h2>
+      <p class="section-sub">Hiring for a Systems, Cloud, or DevOps Engineer role? Building something on AWS and want a second set of eyes? I usually reply within 24 hours.</p>
+    </div>
+    <div class="contact-card">
+      <div class="contact-grid">
+        <div>
+          <a href="mailto:bpbrinson@brinovax.com" class="contact-item" style="margin-bottom:20px;display:flex">
+            <div class="contact-ic" aria-hidden="true">✉️</div>
+            <div>
+              <div class="contact-label">Email</div>
+              <div class="contact-value">bpbrinson@brinovax.com</div>
+            </div>
+          </a>
+          <div class="contact-item" style="margin-bottom:20px">
+            <div class="contact-ic" aria-hidden="true">📍</div>
+            <div>
+              <div class="contact-label">Location</div>
+              <div class="contact-value">Suwanee, Georgia &middot; Open to remote (US)</div>
+            </div>
+          </div>
+          <a href="resume.pdf" class="contact-item" target="_blank" rel="noopener" download style="margin-bottom:20px;display:flex">
+            <div class="contact-ic" aria-hidden="true">📄</div>
+            <div>
+              <div class="contact-label">Resume</div>
+              <div class="contact-value">Download PDF</div>
+            </div>
+          </a>
+          <div class="contact-socials">
+            <a href="https://www.linkedin.com/in/brandon-brinson-771b52139" target="_blank" rel="noopener noreferrer" class="social-btn" title="LinkedIn" aria-label="LinkedIn profile">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+            </a>
+            <a href="https://github.com/Bpbrinson" target="_blank" rel="noopener noreferrer" class="social-btn" title="GitHub" aria-label="GitHub profile">
+              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="contact-cta">
+          <p>Ready to discuss your cloud infrastructure needs?</p>
+          <form class="contact-form" id="contactForm" onsubmit="submitForm(event)" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="cf-name">Your Name</label>
+              <input class="form-input" id="cf-name" type="text" placeholder="Jane Smith" required autocomplete="name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cf-email">Your Email</label>
+              <input class="form-input" id="cf-email" type="email" placeholder="jane@example.com" required autocomplete="email" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="phone">Phone Number <span class="form-optional">(optional)</span></label>
+              <input class="form-input" id="phone" type="tel" placeholder="(123) 456-7890" autocomplete="tel" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="cf-msg">Message</label>
+              <textarea class="form-input" id="cf-msg" placeholder="Tell me about the role or project..." required maxlength="2000"></textarea>
+              <div class="form-hint"><span id="msgCount">0</span> / 2000</div>
+            </div>
+            <input type="text" id="company_website" name="company_website" tabindex="-1" autocomplete="off" aria-hidden="true" style="opacity:0;position:absolute;height:0;width:0;border:none;padding:0;margin:0" />
+            <button type="submit" class="btn-primary" id="submitBtn" style="width:100%">Send Message</button>
+            <div id="formStatus" class="form-status" style="display:none" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2" aria-hidden="true"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>
+      Brandon Brinson
+    </div>
+    <div class="footer-links">
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+      <a href="https://github.com/Bpbrinson" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://www.linkedin.com/in/brandon-brinson-771b52139" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <p class="footer-copy">&copy; <span id="yr"></span> Brandon Brinson. Built on AWS ☁️</p>
+  </div>
+</footer>
+
+<script src="main.js"></script>
+</body>
+</html>

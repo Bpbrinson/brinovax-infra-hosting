@@ -46,7 +46,7 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
 
 - **Status:** Accepted (Phase 0)
 - **Context:** Terraform state must be shared, durable, and protected. Terraform cannot store its own state in a bucket it has not yet created.
-- **Decision:** A standalone `infrastructure/bootstrap/` configuration with **local state** creates the state bucket. All other configurations use that bucket as their S3 backend.
+- **Decision:** A standalone `bootstrap/` configuration with **local state** creates the state bucket. All other configurations use that bucket as their S3 backend.
 - **Alternatives considered:**
   - Create the bucket manually in the console: not reproducible, undocumented.
   - Terraform Cloud / HCP Terraform: adds a vendor dependency; not needed at this scale.
@@ -143,7 +143,7 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
 ## ADR-014: Migrate bootstrap local state into the state bucket it creates
 
 - **Status:** Accepted (Phase 1, 2026-10-31)
-- **Context:** The `infrastructure/bootstrap/` configuration creates the remote-state S3 bucket (ADR-004). It cannot store its own state in that bucket on the first run, so it starts with a local `terraform.tfstate`. That file is the only record linking the bootstrap configuration to the real bucket. ADR-004 requires a verified protection or migration strategy before the local file is ever deleted.
+- **Context:** The `bootstrap/` configuration creates the remote-state S3 bucket (ADR-004). It cannot store its own state in that bucket on the first run, so it starts with a local `terraform.tfstate`. That file is the only record linking the bootstrap configuration to the real bucket. ADR-004 requires a verified protection or migration strategy before the local file is ever deleted.
 - **Decision:** After the bootstrap `apply` succeeds and the bucket's protections are verified, add a `backend "s3"` block to the bootstrap configuration pointing at the bucket it created, using the key `bootstrap/terraform.tfstate` and `use_lockfile = true`. Run `terraform init -migrate-state` to copy the local state into the bucket. From then on, bootstrap is managed like every other configuration.
 - **Alternatives considered:**
   - Commit the local state file to git. The bootstrap state holds no secrets, but this normalizes committing state, and later state files will contain sensitive values. Rejected.

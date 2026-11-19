@@ -40,7 +40,7 @@ A phase closes only when all of the following are true:
 | Define core architecture | Verified complete | [ARCHITECTURE.md](ARCHITECTURE.md) |
 | Record architectural decisions | Implemented | [DECISIONS.md](DECISIONS.md) ADR-001 to ADR-013 |
 | Define cost thresholds | Implemented | [COST_MANAGEMENT.md](COST_MANAGEMENT.md) |
-| Commit documentation to repository | In progress | Staged 2026-11-09; first commit blocked by a stray nested `.git` in `infrastructure/bootstrap/` (to be removed) |
+| Commit documentation to repository | In progress | Staged 2026-11-09; first commit blocked by a stray nested `.git` in `bootstrap/` (to be removed) |
 
 ---
 
@@ -54,7 +54,7 @@ A phase closes only when all of the following are true:
 | 1.2 | Verify AWS identity; create dedicated BrinovaX CLI profile | Verified complete | Confirmed by maintainer |
 | 1.3 | Create GitHub repository | Verified complete | Confirmed by maintainer |
 | 1.4 | AWS Budget alerts ($5/$10/$20 actual, $25 forecast) | Implemented | `describe-budgets` 2026-11-09 shows two budgets: `brinovax-brinovax-budget-dev` ($15, alerts at 100% actual and 80% forecast) and `My Monthly Cost Budget` ($20, alerts at 85%/100% actual, 100% forecast). **Does not match ADR-013** ($25 with $5/$10/$20 actual + $25 forecast). Reconcile: change the budget or amend the ADR. Email subscription confirmation not yet verified. |
-| 1.5 | Terraform remote-state bootstrap (`infrastructure/bootstrap/`) | **Verified complete** | Applied 2026-11-04 (5 resources). Rebuilt from memory 2026-11-09 and reconciled to live state with a zero-change plan (one intentional `sid` rename). Bucket `brinovax-state-bucket-7598`, us-east-1. |
+| 1.5 | Terraform remote-state bootstrap (`bootstrap/`) | **Verified complete** | Applied 2026-11-04 (5 resources). Rebuilt from memory 2026-11-09 and reconciled to live state with a zero-change plan (one intentional `sid` rename). Bucket `brinovax-state-bucket-7598`, us-east-1. |
 | 1.5a | State bucket: versioning | Verified complete | `get-bucket-versioning` → `Enabled` |
 | 1.5b | State bucket: server-side encryption | Verified complete | `get-bucket-encryption` → `AES256` default |
 | 1.5c | State bucket: Block Public Access | Verified complete | `get-public-access-block` → all four true |
@@ -70,7 +70,7 @@ A phase closes only when all of the following are true:
 | 1.11 | Phase 1 acceptance testing and understanding review | Planned | |
 
 ### Phase 1 Blockers
-- Stray nested `.git` directory inside `infrastructure/bootstrap/` (zero commits) prevents `git add`. Remove it, then commit.
+- Stray nested `.git` directory inside `bootstrap/` (zero commits) prevents `git add`. Remove it, then commit.
 - Budget in account does not match ADR-013. Decide which is correct before closing 1.4.
 
 ### Phase 1 Risks

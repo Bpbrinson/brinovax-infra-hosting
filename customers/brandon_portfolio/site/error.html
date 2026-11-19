@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Not Found — Brandon Brinson</title>
+  <meta name="description" content="404 — the page you were looking for could not be found." />
+  <meta name="robots" content="noindex" />
+  <link rel="icon" type="image/svg+xml" href='data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="%23f97316" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>' />
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .err-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 40px 24px; background: radial-gradient(ellipse at 30% 40%, rgba(249,115,22,0.08) 0%, transparent 60%), radial-gradient(ellipse at 70% 60%, rgba(245,158,11,0.05) 0%, transparent 60%), #020617; }
+    .err-code { font-size: clamp(6rem, 20vw, 12rem); font-weight: 800; line-height: 1; background: linear-gradient(135deg, #fb923c, #fbbf24, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.04em; margin-bottom: 8px; }
+    .err-title { font-size: clamp(1.5rem, 3vw, 2.2rem); color: #fff; margin-bottom: 12px; }
+    .err-msg { color: #94a3b8; max-width: 500px; margin-bottom: 32px; }
+    .err-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+    .err-code-hint { margin-top: 32px; color: #475569; font-family: 'SF Mono', Consolas, monospace; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="err-wrap">
+    <div class="err-code">404</div>
+    <h1 class="err-title">This route isn't in the config</h1>
+    <p class="err-msg">Looks like this page was decommissioned, migrated, or never existed. Let's get you back to something useful.</p>
+    <div class="err-btns">
+      <a href="/" class="btn-primary">← Back to Home</a>
+      <a href="/#projects" class="btn-outline">See Projects</a>
+    </div>
+    <div class="err-code-hint">// HTTP 404 — Resource not found</div>
+  </div>
+</body>
+</html>
