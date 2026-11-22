@@ -1,3 +1,13 @@
-.terraform/
+# Website content does not belong in this repository
+*.html
+*.css
+*.js
+
+# Terraform local files and sensitive values
+**/.terraform/*
 *.tfstate
-*.tfstate*
+*.tfstate.*
+*.tfplan
+crash.log
+*.tfvars
+*.tfvars.json

@@ -25,3 +25,13 @@ variable "domain_name" {
   type        = string
   default     = null
 }
+
+variable "github_oidc_provider_arn" {
+  description = "ARN of the GitHub OIDC provider that already exists in this AWS account"
+  type        = string
+}
+
+variable "github_oidc_subject" {
+  description = "Exact sub claim of the GitHub Actions job allowed to deploy this environment"
+  type        = string
+}

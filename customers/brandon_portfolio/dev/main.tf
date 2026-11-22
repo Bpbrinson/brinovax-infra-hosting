@@ -35,3 +35,23 @@ module "website_cdn" {
 data "aws_route53_zone" "route53_zone_id" {
   zone_id = var.zone_id
 }
+
+module "github_deploy" {
+  source = "../../../modules/github-deploy-role"
+
+  role_name         = "brinovax-${var.customer_name}-${var.environment}-deploy"
+  oidc_provider_arn = var.github_oidc_provider_arn
+  github_subject    = var.github_oidc_subject
+
+  bucket_arn                  = module.website_storage.bucket_arn
+  cloudfront_distribution_arn = module.website_cdn.distribution_arn
+
+  # Needed for `aws s3 sync --delete`, which removes files no longer in the site
+  allow_delete_objects = true
+
+  tags = {
+    Project     = "BrinovaX"
+    Customer    = var.customer_name
+    Environment = var.environment
+  }
+}

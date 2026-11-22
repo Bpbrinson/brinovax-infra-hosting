@@ -5,6 +5,9 @@ resource "random_id" "bucket_suffix" {
 resource "aws_s3_bucket" "customer_bucket" {
   bucket = "brinovax-${var.customer_name}-${var.environment}-${random_id.bucket_suffix.hex}"
 
+  lifecycle {
+    prevent_destroy = true
+  }
 
   tags = merge(var.tags, {
     Customer    = var.customer_name
