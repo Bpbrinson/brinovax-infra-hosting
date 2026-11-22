@@ -1,0 +1,80 @@
+name: Deploy portfolio site
+
+# When this workflow runs:
+#   - push to main that changes the site files  -> deploys DEV only
+#   - "Run workflow" button (workflow_dispatch) -> deploys DEV, then PROD
+on:
+  push:
+    branches: [main]
+    paths:
+      - "customers/brandon_portfolio/site/**"
+  workflow_dispatch:
+
+# Permissions for the short-lived token GitHub gives each job.
+#   id-token: write -> lets the job request an OIDC token to present to AWS
+#   contents: read  -> lets the job check out the repository, nothing more
+permissions:
+  id-token: write
+  contents: read
+
+# Only one deployment at a time; a newer run waits for the older one to finish.
+concurrency:
+  group: deploy-portfolio
+  cancel-in-progress: false
+
+env:
+  AWS_REGION: us-east-1
+  SITE_DIR: customers/brandon_portfolio/site
+
+jobs:
+  deploy-dev:
+    name: Deploy to dev
+    runs-on: ubuntu-latest
+    # Selects the dev environment's variables AND sets the OIDC subject to
+    # repo:<owner>/<repo>:environment:dev, which is what the dev role trusts.
+    environment: dev
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Assume the dev deploy role through OIDC
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload the site to the dev bucket
+        run: aws s3 sync "$SITE_DIR" "s3://${{ vars.S3_BUCKET }}" --delete
+
+      - name: Invalidate the dev CloudFront cache
+        run: >
+          aws cloudfront create-invalidation
+          --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}"
+          --paths "/*"
+
+  deploy-prod:
+    name: Deploy to prod
+    runs-on: ubuntu-latest
+    # Runs only after dev succeeded...
+    needs: deploy-dev
+    # ...and only when started by hand from the main branch.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    environment: prod
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v5
+
+      - name: Assume the prod deploy role through OIDC
+        uses: aws-actions/configure-aws-credentials@v5
+        with:
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Upload the site to the prod bucket
+        run: aws s3 sync "$SITE_DIR" "s3://${{ vars.S3_BUCKET }}" --delete
+
+      - name: Invalidate the prod CloudFront cache
+        run: >
+          aws cloudfront create-invalidation
+          --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}"
+          --paths "/*"

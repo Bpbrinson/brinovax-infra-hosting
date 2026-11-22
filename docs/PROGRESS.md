@@ -100,6 +100,9 @@ A phase closes only when all of the following are true:
 ## Phase 8 — Automated Customer Provisioning
 **Status: Planned.**
 
+Scope additions:
+- Create each customer's GitHub environments and environment variables (role ARN, bucket name, distribution id) automatically from Terraform outputs, instead of by hand. Added 2026-11-21.
+
 ## Phase 9 — Monitoring, Security, and Recovery
 **Status: Planned.**
 
