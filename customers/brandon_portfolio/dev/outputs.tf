@@ -15,5 +15,5 @@ output "site_url" {
 
 output "role_arn" {
   description = "Role arn"
-  value = module.github_deploy.role_arn
+  value       = module.github_deploy.role_arn
 }

@@ -1,13 +1,27 @@
-# Website content does not belong in this repository
-*.html
-*.css
-*.js
+# Terraform working directories
+**/.terraform/
 
-# Terraform local files and sensitive values
-**/.terraform/*
+# Terraform state and plan files
 *.tfstate
 *.tfstate.*
 *.tfplan
 crash.log
+crash.*.log
+
+# Ignore variable files by default
 *.tfvars
 *.tfvars.json
+
+# Approved non-sensitive environment configurations
+!bootstrap/terraform.tfvars
+!customers/brandon_portfolio/dev/terraform.tfvars
+!customers/brandon_portfolio/prod/terraform.tfvars
+
+# Local credentials and environment files
+.env
+.env.*
+*.pem
+*.key
+
+# Separate website repository
+/customers/brandon_portfolio/site/

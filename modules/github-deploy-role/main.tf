@@ -61,9 +61,14 @@ data "aws_iam_policy_document" "deploy_permissions" {
   }
 
   statement {
-    sid       = "InvalidateOnlyDeploymentDistribution"
-    effect    = "Allow"
-    actions   = ["cloudfront:CreateInvalidation"]
+    sid    = "InvalidateOnlyDeploymentDistribution"
+    effect = "Allow"
+
+    actions = [
+      "cloudfront:CreateInvalidation",
+      "cloudfront:GetInvalidation"
+    ]
+
     resources = [var.cloudfront_distribution_arn]
   }
 }
