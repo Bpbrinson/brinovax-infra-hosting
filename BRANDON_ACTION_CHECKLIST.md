@@ -262,7 +262,7 @@ Expected: the last lines list the built files, with no `::error` line, and the c
 ## P0-5 Push the infrastructure branch and run CI for the first time
 
 - [x] Committed, pushed, pull request opened (2026-12-06)
-- [ ] Checks green (see [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) for the first run's result)
+- [x] Checks green: first run of Terraform CI on pull request #1, 12 of 12 jobs passed (2026-12-06)
 - [ ] Merged by you
 
 **Why you:** pushing to a remote needs your approval (rule 8). The CI workflows have never run on GitHub, so the first run is itself a test.

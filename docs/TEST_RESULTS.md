@@ -1,6 +1,8 @@
 # Test Results
 
-Run date: 2026-12-06, on the `feat/platform-hardening` working tree (uncommitted), Terraform 1.15.4, Windows 11 with Git Bash.
+Run date: 2026-12-06, on the `feat/platform-hardening` branch, Terraform 1.15.4, Windows 11 with Git Bash.
+
+**First GitHub run (2026-12-06):** the branch was pushed and pull request #1 opened. The "Terraform CI" workflow ran for the first time and all 12 jobs passed: Format, TFLint, Security scan (Trivy), and Validate and test for nine directories. No other workflow in either repository has run yet.
 
 Nothing here is claimed without output to back it. Anything not run is listed in section 5 as not run.
 

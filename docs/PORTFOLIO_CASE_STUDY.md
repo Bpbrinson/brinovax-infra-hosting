@@ -105,7 +105,7 @@ Wording to avoid, because it would not be accurate today: "customers", "producti
 
 1. **Build once, smoke test, promote.** The new pipeline is written and checked locally but has not run on GitHub. Until checklist task P0-6 is done, the live pipeline is the simpler one (upload and invalidate). Publish this paragraph only after the new pipeline has deployed successfully.
 2. **Refactor, error page, security headers.** These are in code and planned (the plan output is real), but not applied. After checklist task P0-4, change "The plan showed" to "The change applied with" if that is what happened, and confirm the smoke test reports 9 of 9.
-3. **CI on every pull request.** True once the infrastructure branch is pushed and the workflow has run (P0-5).
+3. **CI on every pull request.** True as of 2026-12-06: the workflow ran on pull request #1 and all 12 jobs passed.
 4. **Numbers.** 36 tests, 35 checks and 52 simulations are from 2026-12-06. Rerun and update them if the code changes.
 5. **The public repository link.** The infrastructure repository is public as of 2026-12-06, so linking to it is fine. The site repository is private. No license has been chosen (P2-2).
 6. **Honesty about scale.** One site is hosted: your own. A second configuration was generated and validated offline only.

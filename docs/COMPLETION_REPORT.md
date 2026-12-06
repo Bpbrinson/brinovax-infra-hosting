@@ -174,7 +174,7 @@ ADR-007, 009, 011 and 013 gained notes saying where the implementation differs f
 |---|---|---|
 | State bucket lifecycle and ownership controls | `terraform apply` in `bootstrap` | P0-4 |
 | Wrapper module adoption, lifecycle, ownership, headers, error page, HTTP/3 | `terraform apply` in dev, then prod | P0-4 |
-| Terraform CI | Push and pull request | P0-5 |
+| Terraform CI | Running: pushed 2026-12-06, 12 of 12 jobs passed on pull request #1. Merge is the remaining step. | P0-5 |
 | New site pipeline, rollback, isolation test | Push and merge in the site repository | P0-6 |
 | Plan role and drift detection | `terraform apply` in `platform/ci-roles`, plus GitHub settings | P1-6 |
 
