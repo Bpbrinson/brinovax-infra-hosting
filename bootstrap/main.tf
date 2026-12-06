@@ -24,6 +24,44 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "state_bucket_encr
   }
 }
 
+# State is rewritten on every apply, so old versions accumulate. Keep them for
+# a recovery window, then expire them. Lock files (*.tflock) are covered too.
+resource "aws_s3_bucket_lifecycle_configuration" "state_bucket_lifecycle" {
+  bucket = aws_s3_bucket.state_bucket.id
+
+  depends_on = [aws_s3_bucket_versioning.state_bucket_versioning]
+
+  rule {
+    id     = "expire-noncurrent-state-versions"
+    status = "Enabled"
+
+    filter {}
+
+    noncurrent_version_expiration {
+      noncurrent_days = var.state_version_retention_days
+      # Always keep the most recent previous versions, however old they are
+      newer_noncurrent_versions = 10
+    }
+
+    expiration {
+      expired_object_delete_marker = true
+    }
+
+    abort_incomplete_multipart_upload {
+      days_after_initiation = 7
+    }
+  }
+}
+
+# ACLs disabled; access to state is decided by policies only
+resource "aws_s3_bucket_ownership_controls" "state_bucket_ownership" {
+  bucket = aws_s3_bucket.state_bucket.id
+
+  rule {
+    object_ownership = "BucketOwnerEnforced"
+  }
+}
+
 resource "aws_s3_bucket_public_access_block" "state_block_access" {
   bucket = aws_s3_bucket.state_bucket.id
 

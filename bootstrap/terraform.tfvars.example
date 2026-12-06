@@ -1,0 +1,2 @@
+# Copy to terraform.tfvars. S3 bucket names are global, so pick a unique one.
+aws_s3_state_bucket = "example-terraform-state-0000"

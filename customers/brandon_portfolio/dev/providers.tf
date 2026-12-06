@@ -5,8 +5,14 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 6.0"
     }
+    random = {
+      source  = "hashicorp/random"
+      version = "~> 3.0"
+    }
   }
 
+  # Backend blocks cannot use variables, so the bucket and key are literal.
+  # The key is what keeps this environment's state apart from every other one.
   backend "s3" {
     bucket       = "brinovax-state-bucket-7598"
     key          = "customers/brandon_portfolio/dev/terraform.tfstate"
@@ -16,6 +22,14 @@ terraform {
   }
 }
 
+# us-east-1 is required: CloudFront only accepts ACM certificates from there.
 provider "aws" {
   region = "us-east-1"
+
+  default_tags {
+    tags = {
+      ManagedBy = "Terraform"
+      Project   = "BrinovaX"
+    }
+  }
 }

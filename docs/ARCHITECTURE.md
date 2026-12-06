@@ -1,151 +1,164 @@
 # BrinovaX Hosting — Architecture
 
-> Status: Phase 0 decisions recorded. This document describes the intended architecture.
-> Nothing here should be read as confirmation that a resource exists. See [PROGRESS.md](PROGRESS.md) for actual state.
+> Last updated: 2026-12-06. This document describes what is built. Each section says whether a part is **live** (running in AWS), **in code** (written and tested offline, not yet applied or pushed), or **planned**. Evidence is in [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## 1. Purpose
 
-BrinovaX Hosting is an AWS-based website hosting platform. Customers have websites designed, hosted, managed, and updated through automated infrastructure. The platform is built with Terraform and deployed through GitHub Actions.
+BrinovaX Hosting is an AWS platform for hosting static websites: sites that can be delivered as files. Infrastructure is defined in Terraform. Website deployments run in GitHub Actions.
 
-The MVP hosts **static websites and frontend applications deployable as static assets**. Dynamic workloads (server-side code, databases, backend APIs) are explicitly out of scope for the MVP and will be evaluated later.
+It hosts one site today, in a development and a production environment. Dynamic workloads (server-side code, databases) are out of scope.
 
-## 2. Core Request Flow
+## 2. Request flow (live)
 
 ```text
-Website Visitor
+Website visitor
+    │  DNS lookup
+    ▼
+Route 53        alias A and AAAA records for the hostname
     │
     ▼
-DNS (customer's provider or Route 53)
+CloudFront      HTTPS termination (ACM certificate), caching, compression
+    │           redirects HTTP to HTTPS; GET and HEAD only
+    ▼
+Origin Access Control    every origin request signed with SigV4
     │
     ▼
-Amazon CloudFront (HTTPS termination, caching, global edge delivery)
-    │
-    ▼
-Origin Access Control (OAC) — SigV4-signed origin requests
-    │
-    ▼
-Private Amazon S3 bucket (static assets, Block Public Access ON)
+Private S3 bucket        Block Public Access on; policy allows only this distribution
 ```
 
 ### Why this shape
 
 | Component | Role | Why not the alternative |
 |---|---|---|
-| S3 | Durable, cheap object storage for static assets | EC2/containers add patching, scaling, and cost for zero benefit on static content |
-| CloudFront | HTTPS, caching, edge delivery, custom domains | S3 static website hosting has no HTTPS on custom domains and requires a public bucket |
-| OAC | Lets CloudFront read a private bucket | Public bucket exposes objects directly and bypasses caching, logging, and WAF; legacy OAI is deprecated |
-| Bucket policy scoped to one distribution ARN | Prevents another distribution (even in another account) from reading the bucket | A policy allowing any CloudFront principal is too broad |
+| S3 | Durable, cheap object storage for the site's files | Servers or containers add patching, scaling and idle cost for no benefit on static content |
+| CloudFront | HTTPS, caching, edge delivery, custom domains | S3 website hosting has no HTTPS on custom domains and needs a public bucket |
+| OAC | Lets CloudFront read a private bucket | A public bucket exposes objects directly; the older Origin Access Identity is legacy |
+| Bucket policy scoped to one distribution ARN | Stops any other distribution, in any account, from reading the bucket | Allowing the CloudFront service principal without a condition is too broad |
 
-## 3. Identity and Access
+### Behaviours worth knowing
 
-### Deployment identities (GitHub Actions via OIDC)
+- **Missing pages.** CloudFront has `s3:GetObject` but not `s3:ListBucket`, so S3 answers 403 for a key that does not exist. **Live today:** visitors get that 403. **In code:** CloudFront maps origin 403 and 404 to `/error.html` with status 404.
+- **Security headers.** **In code:** the AWS managed `SecurityHeadersPolicy` adds HSTS and related headers. Not live yet.
+- **Caching.** The managed `CachingOptimized` policy. The deploy pipeline sets `Cache-Control: no-cache` on pages and a five-minute lifetime on assets, and invalidates the distribution on every deployment.
+- **Protocols.** TLS 1.2 minimum, IPv6 on, HTTP/2 live, HTTP/3 in code.
 
-GitHub Actions authenticates to AWS using **OpenID Connect federated with AWS STS**. No long-lived access keys are stored in GitHub.
+## 3. Identity and access
 
-Three IAM roles, each with its own trust policy and permissions policy:
+### Deployment identities (live)
 
-| Role | Trust scope (intended) | Permissions (intended) |
+GitHub Actions authenticates with OpenID Connect. GitHub issues a short-lived token describing the job; AWS STS exchanges it for temporary credentials if the role's trust policy matches. No long-lived keys are stored in GitHub.
+
+| Role | Trusts | May do |
 |---|---|---|
-| Terraform provisioning | Specific repo, specific branch / environment | Create and manage hosting infrastructure; read/write Terraform state |
-| Dev website deploy | Specific repo, dev branch / `dev` environment | PutObject / DeleteObject / ListBucket on the **dev** bucket, CreateInvalidation on the **dev** distribution |
-| Prod website deploy | Specific repo, `prod` environment only (approval-gated) | Same operations, scoped only to **prod** resources |
+| `brinovax-<customer>-dev-deploy` | The site repository's jobs that use the `dev` GitHub environment | List, read, write and delete objects in the **dev** bucket; create and read invalidations on the **dev** distribution |
+| `brinovax-<customer>-prod-deploy` | The site repository's jobs that use the `prod` GitHub environment | The same, on **prod** resources only |
+| `brinovax-terraform-plan` (**in code, not created**) | This repository's jobs that use the `terraform-plan` environment | Read state and resource configuration; hold the state lock. No changes. |
 
-Key principles:
+Two policies per role, answering two different questions:
 
-- **Trust policy** answers "who may assume this role." It must pin `aud` to `sts.amazonaws.com` and `sub` to the exact repository and environment/branch.
-- **Permissions policy** answers "what may the role do once assumed." Scoped to specific resource ARNs, never `*` on S3 or CloudFront.
-- Dev identities must have **zero** permissions on prod resources. Separation is enforced in IAM, not just by having separate buckets.
+- The **trust policy** says who may assume the role. It pins the token's audience to `sts.amazonaws.com` and its subject to one exact string, with `StringEquals`.
+- The **permissions policy** says what the role may do. Every statement names specific ARNs.
 
-### Human access
+The original design (ADR-007) included a Terraform provisioning role that could apply changes from CI. That was not built. Terraform is applied by the operator; see ADR-018.
 
-Operated by the BrinovaX AWS account through a dedicated CLI profile. Root credentials are not used for day-to-day work.
+### Human access (live, and a known weakness)
 
-## 4. Environment Separation
+The operator uses an IAM user with administrator rights and long-lived access keys, without MFA. This is the largest open risk in the system. See [SECURITY.md](SECURITY.md).
 
-Each customer site has two independent environments:
+## 4. Environment separation (live)
 
 | | Development | Production |
 |---|---|---|
-| S3 bucket | Private dev bucket | Private prod bucket |
-| CloudFront | Dev distribution | Prod distribution |
-| Hostname | Preview hostname | Customer-facing domain |
-| Deploy role | Dev deploy role | Prod deploy role (approval-gated) |
-| Terraform state | Separate state key / workspace | Separate state key / workspace |
+| S3 bucket | Its own | Its own |
+| CloudFront distribution | Its own | Its own |
+| Certificate and DNS records | `dev.portfolio.brinovax.com` | `portfolio.brinovax.com` |
+| Deploy role | Trusts the `dev` environment | Trusts the `prod` environment |
+| Terraform state | `customers/brandon_portfolio/dev/terraform.tfstate` | `customers/brandon_portfolio/prod/terraform.tfstate` |
 
-Promotion from dev to prod requires passing tests and an approval gate. The approval button alone is **not** the security boundary; IAM trust conditions, repository protections, and workflow permissions must all enforce it. See [DECISIONS.md](DECISIONS.md).
+**In code:** each root refuses variables meant for the other environment, and both roots call the same wrapper module, so the two can differ only in input values.
 
-## 5. Customer Isolation
+Shared between them: the AWS account, the state bucket, the hosted zone and the OIDC provider.
 
-Each customer eventually receives dedicated resources:
+Promotion to production: the site workflow deploys to dev on every push to `main`. A manual run from `main` deploys to dev and then promotes the same build to prod. The gate is the workflow's own condition. GitHub-side enforcement (required reviewers, branch restrictions) is **not in place**, because the repository is private on a free plan. ADR-009 describes the intended boundary; it is not yet met.
 
-- Dedicated S3 bucket per environment.
-- Dedicated CloudFront distribution per environment.
-- Customer-specific deployment permissions.
-- Independent Terraform state boundaries where appropriate.
+## 5. Customer isolation (designed; one customer exists)
 
-A compromised or misconfigured deployment for one customer must not be able to touch another customer's assets.
+Each customer gets dedicated resources per environment: bucket, distribution, certificate, role and state file. Resource names carry the customer name. A deploy role names only its own bucket and distribution, so one customer's pipeline has no permission on another's resources.
 
-## 6. Domains, DNS, and TLS
+This has been exercised for one customer. A generated second customer was validated offline and then removed; no second customer has been provisioned in AWS.
 
-- CloudFront alternate domain names (CNAMEs) carry the customer hostname.
-- TLS certificates come from **ACM in `us-east-1`** (a hard CloudFront requirement regardless of other regions in use).
-- Certificates are **DNS-validated** so renewal is automatic.
-- Two DNS models are supported:
-  - **External DNS**: customer keeps their registrar and DNS provider and points records at CloudFront.
-  - **Route 53 DNS**: customer keeps their registrar but delegates nameservers to a Route 53 hosted zone.
-- Apex domains are a known constraint: a bare `example.com` cannot be a CNAME. Route 53 solves this with ALIAS records; external providers vary (ANAME/ALIAS/flattening support is not universal).
-- The MVP uses a domain BrinovaX controls.
+## 6. Domains, DNS and TLS
 
-## 7. Terraform Layout
+- **Live:** ACM certificate in `us-east-1` (a CloudFront requirement), validated through a DNS record so renewal is automatic. Alias A and AAAA records in Route 53 point the hostname at the distribution.
+- **Supported:** hostnames in a Route 53 hosted zone in this account, including a customer domain delegated to a new zone.
+- **Not supported yet:** customers who keep DNS at another provider. ADR-011 intends this; the module needs a variant that outputs the records for the customer to create.
+- Route 53 answers the DNS query only. Traffic goes from the visitor straight to CloudFront.
+
+## 7. Terraform layout
 
 ```text
-bootstrap/                      # Creates the remote-state bucket; its own state migrated into that bucket (ADR-014)
+bootstrap/                         State bucket. Its own state lives in that bucket (ADR-014).
 modules/
-└── s3-static-site/             # Reusable building blocks (Phase 7)
-customers/
-└── <customer>/
-    ├── dev/                    # One root configuration per customer per environment
-    └── prod/                   # State key: customers/<customer>/<env>/terraform.tfstate
+├── s3-static-site/                Bucket, protections, lifecycle, policy
+├── cloudfront/                    Distribution, OAC, certificate, DNS
+├── github-deploy-role/            Deployment role
+├── github-terraform-plan-role/    Read-only CI role (in code)
+└── static-site-hosting/           Wrapper: one complete environment (in code)
+customers/<customer>/{dev,prod}/   One root configuration per customer per environment
+platform/ci-roles/                 Root for account-level CI roles (in code, not applied)
+templates/customer-environment/    Source for the generator
 ```
 
-Layout decision 2026-11-17: no `infrastructure/` prefix; the three folders live at the repository root.
+**Live** roots call the three building-block modules directly. **In code**, they call the wrapper, with `moved` blocks so existing resources keep their identity. The plan for that change shows 14 moves and nothing destroyed.
 
-### Remote state
+### Remote state (live)
 
-- Dedicated S3 bucket, created by `bootstrap/`.
-- Versioning, SSE encryption, Block Public Access, HTTPS-only bucket policy, least-privilege access, deletion safeguards.
-- **State locking via S3 native lockfile** (`use_lockfile = true`). No DynamoDB table unless a specific compatibility requirement justifies it.
-- The bootstrap configuration's own local state must be protected or migrated deliberately. It must never be deleted without a verified recovery plan.
+- One S3 bucket, created by `bootstrap/`, holding one object per root.
+- Versioning, default encryption, Block Public Access, an HTTPS-only policy and `prevent_destroy`.
+- Locking with the S3 native lock file (`use_lockfile = true`). No DynamoDB table.
+- **In code:** a lifecycle rule that expires old state versions after 90 days while always keeping the 10 newest.
 
-## 8. CI/CD Overview
+## 8. CI/CD
+
+### Infrastructure (in code; not yet pushed)
 
 ```text
-git push ──► GitHub Actions
-               ├── terraform fmt / validate / plan   (infra PRs)
-               ├── frontend test + build
-               ├── deploy to DEV   (OIDC → dev role → dev bucket → invalidate dev CF)
-               ├── [approval gate + protections]
-               └── deploy to PROD  (OIDC → prod role → prod bucket → invalidate prod CF)
-                     └── post-deploy verification, rollback path
+pull request ─► Terraform CI: fmt, validate, test, TFLint, Trivy      (no AWS access)
+manual / weekly on main ─► read-only plan per environment             (needs the plan role)
+apply ─► the operator, by hand
 ```
 
-## 9. Observability and Cost (later phases)
+### Website (live in a simpler form; the version below is in code)
 
-- CloudFront and S3 access logging, CloudWatch alarms, AWS Budgets alerts.
-- Cost model and thresholds in [COST_MANAGEMENT.md](COST_MANAGEMENT.md).
+```text
+push to main ─► build and link check ─► artifact
+                   └─► deploy dev (OIDC ─► dev role) ─► invalidate ─► smoke test
+manual run from main ─► the same, then promote the same artifact to prod ─► smoke test
+manual run ─► roll back: rebuild a chosen commit, deploy, smoke test
+```
 
-## 10. Future Evolution
+The live workflow syncs the repository folder to the bucket and invalidates the cache, without a build step, artifact promotion or smoke test.
+
+## 9. Observability and cost
+
+- **Live:** AWS Budgets with email alerts; CloudFront's default metrics.
+- **In code:** a smoke test at the end of every deployment.
+- **Not built:** uptime alerting, access logs. Options are in [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md); costs in [COST_MANAGEMENT.md](COST_MANAGEMENT.md).
+
+## 10. Future evolution
 
 | Pressure | Likely change |
 |---|---|
-| Many customers | Reusable modules (Phase 7) → automated provisioning from validated onboarding input (Phase 8) |
-| Dynamic sites | Add API Gateway + Lambda, or container services, behind the same CloudFront layer |
-| Multi-account isolation | AWS Organizations with per-environment or per-customer accounts |
-| Edge logic | CloudFront Functions / Lambda@Edge for redirects, headers, auth |
+| More customers | Automate the GitHub side of onboarding (environments and variables from Terraform outputs) |
+| Customers with external DNS | A module variant that outputs validation and CNAME records |
+| Stronger isolation | AWS Organizations with separate accounts per environment or per customer |
+| Dynamic sites | API Gateway and Lambda, or containers, behind the same CloudFront layer |
+| Edge logic | CloudFront Functions for redirects and subdirectory index pages |
 
-## Related Documents
+## Related documents
 
-- [MVP.md](MVP.md) — what the first shippable version includes and excludes
+- [../README.md](../README.md) — overview
 - [DECISIONS.md](DECISIONS.md) — architectural decision records
-- [COST_MANAGEMENT.md](COST_MANAGEMENT.md) — budget, alerts, cost drivers
-- [PROGRESS.md](PROGRESS.md) — phase tracking and verified state
+- [SECURITY.md](SECURITY.md) — controls, permission matrix and risks
+- [MVP.md](MVP.md) — acceptance criteria and their status
+- [PROGRESS.md](PROGRESS.md) — phase tracking

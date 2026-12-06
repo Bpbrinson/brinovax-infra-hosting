@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars and replace every placeholder.
+github_oidc_provider_arn = "arn:aws:iam::111122223333:oidc-provider/token.actions.githubusercontent.com"
+
+# sub claim of a job in the INFRASTRUCTURE repository that uses the
+# "terraform-plan" GitHub environment. Confirm the real value from a workflow
+# run before applying.
+github_oidc_subject = "repo:example-org/example-infra:environment:terraform-plan"
+
+state_bucket_name = "example-terraform-state-0000"

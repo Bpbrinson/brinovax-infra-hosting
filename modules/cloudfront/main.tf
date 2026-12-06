@@ -12,6 +12,15 @@ data "aws_cloudfront_cache_policy" "caching_optimized" {
   name = "Managed-CachingOptimized"
 }
 
+# AWS-managed response headers policy: HSTS, X-Content-Type-Options,
+# X-Frame-Options, Referrer-Policy and X-XSS-Protection. Managed policies cost
+# nothing and are looked up by name, like the cache policy above.
+data "aws_cloudfront_response_headers_policy" "security_headers" {
+  count = var.enable_security_headers ? 1 : 0
+
+  name = "Managed-SecurityHeadersPolicy"
+}
+
 # Origin Access Control: tells CloudFront to sign every request it sends to S3
 # with SigV4. The signature is what lets the bucket policy recognise the caller
 # as the CloudFront service acting for this distribution.
@@ -90,6 +99,7 @@ resource "aws_cloudfront_distribution" "site_distribution" {
   comment             = "${var.customer_name} ${var.environment} static site"
   default_root_object = var.default_root_object
   price_class         = var.price_class
+  http_version        = "http2and3"
 
   # Hostnames this distribution answers for, besides its *.cloudfront.net name
   aliases = local.use_custom_domain ? [var.domain_name] : null
@@ -109,6 +119,23 @@ resource "aws_cloudfront_distribution" "site_distribution" {
     cached_methods         = ["GET", "HEAD"]
     cache_policy_id        = data.aws_cloudfront_cache_policy.caching_optimized.id
     compress               = true
+
+    response_headers_policy_id = var.enable_security_headers ? data.aws_cloudfront_response_headers_policy.security_headers[0].id : null
+  }
+
+  # A private bucket answers 403 for a missing object, because CloudFront has
+  # no permission to list the bucket and S3 will not reveal whether the key
+  # exists. Turn both 403 and 404 into the site's error page with a 404 status.
+  # Trade-off: a genuine origin permission problem also shows as 404.
+  dynamic "custom_error_response" {
+    for_each = var.error_document_path != null ? toset([403, 404]) : toset([])
+
+    content {
+      error_code            = custom_error_response.value
+      response_code         = 404
+      response_page_path    = var.error_document_path
+      error_caching_min_ttl = 60
+    }
   }
 
   # Required block; no country blocking

@@ -1,57 +1,35 @@
-module "website_storage" {
-  source = "../../../modules/s3-static-site"
+# Production environment for the brandon-portfolio site.
+# All resource logic lives in modules/static-site-hosting; this file only
+# supplies this environment's values.
+
+module "site" {
+  source = "../../../modules/static-site-hosting"
 
   customer_name = var.customer_name
   environment   = var.environment
 
-  # Lets the bucket policy allow reads from this one distribution only
-  customer_cloudfront_distribution = module.website_cdn.distribution_arn
-
-  tags = {
-    ManagedBy = "Terraform"
-    Project   = "BrinovaX"
-  }
-}
-
-module "website_cdn" {
-  source = "../../../modules/cloudfront"
-
-  customer_name = var.customer_name
-  environment   = var.environment
-
-  # The private bucket is the distribution's origin
-  bucket_regional_domain_name = module.website_storage.bucket_regional_domain_name
-
-  # Custom hostname and the Route 53 zone it lives in (both null = no custom domain)
   domain_name    = var.domain_name
   hosted_zone_id = var.zone_id
 
-  tags = {
-    ManagedBy = "Terraform"
-    Project   = "BrinovaX"
-  }
+  github_oidc_provider_arn = var.github_oidc_provider_arn
+  github_oidc_subject      = var.github_oidc_subject
 }
 
-data "aws_route53_zone" "route53_zone_id" {
-  zone_id = var.zone_id
+# The three modules used to be called directly from this file. These blocks
+# tell Terraform the existing resources moved under module.site, so the
+# refactor is recorded as a rename in state, not a destroy and create.
+# They can be deleted once both environments have been applied.
+moved {
+  from = module.website_storage
+  to   = module.site.module.website_storage
 }
 
-module "github_deploy" {
-  source = "../../../modules/github-deploy-role"
+moved {
+  from = module.website_cdn
+  to   = module.site.module.website_cdn
+}
 
-  role_name         = "brinovax-${var.customer_name}-${var.environment}-deploy"
-  oidc_provider_arn = var.github_oidc_provider_arn
-  github_subject    = var.github_oidc_subject
-
-  bucket_arn                  = module.website_storage.bucket_arn
-  cloudfront_distribution_arn = module.website_cdn.distribution_arn
-
-  # Needed for `aws s3 sync --delete`, which removes files no longer in the site
-  allow_delete_objects = true
-
-  tags = {
-    Project     = "BrinovaX"
-    Customer    = var.customer_name
-    Environment = var.environment
-  }
+moved {
+  from = module.github_deploy
+  to   = module.site.module.github_deploy
 }

@@ -1,5 +1,5 @@
 variable "customer_name" {
-  description = "Is the customer's name"
+  description = "Customer name used in resource names. Lowercase letters, numbers and single hyphens"
   type        = string
 
   validation {
@@ -9,18 +9,25 @@ variable "customer_name" {
 }
 
 variable "environment" {
-  description = "environment"
+  description = "Environment this root module manages. Fixed to prod: this directory's state key and resources belong to prod only"
   type        = string
+  default     = "prod"
+
+  # Guards against copying the wrong terraform.tfvars into this directory.
+  validation {
+    condition     = var.environment == "prod"
+    error_message = "This root module manages the prod environment only. Run the other environment from its own directory."
+  }
 }
 
 variable "zone_id" {
-  description = "route53 zoneid"
+  description = "Id of the Route 53 hosted zone that holds domain_name. Leave null together with domain_name for no custom domain"
   type        = string
   default     = null
 }
 
 variable "domain_name" {
-  description = "domain name"
+  description = "Hostname this environment is served on. Leave null to use the *.cloudfront.net name"
   type        = string
   default     = null
 }
@@ -31,6 +38,12 @@ variable "github_oidc_provider_arn" {
 }
 
 variable "github_oidc_subject" {
-  description = "Exact sub claim of the GitHub Actions job allowed to deploy this environment"
+  description = "Exact sub claim of the GitHub Actions job allowed to deploy this environment. Must end with :environment:prod"
   type        = string
+
+  # The prod role must only ever trust the prod GitHub environment.
+  validation {
+    condition     = endswith(var.github_oidc_subject, ":environment:prod")
+    error_message = "github_oidc_subject must end with :environment:prod. This root module creates the prod deploy role."
+  }
 }

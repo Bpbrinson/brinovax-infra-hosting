@@ -1,6 +1,6 @@
 # BrinovaX Hosting — MVP Definition
 
-> Status: Scope defined in Phase 0. Not yet delivered.
+> Status as of 2026-12-06: the site is live in both environments. Of the nine acceptance criteria, some are met with evidence and some are not. See section 4. The MVP is **not** complete.
 
 ## 1. MVP Goal
 
@@ -52,17 +52,26 @@ If that works end to end, the platform pattern is proven and can be modularized 
 
 ## 4. Acceptance Criteria
 
-The MVP is complete when **all** of the following are demonstrated, not assumed:
+The MVP is complete when **all** of the following are demonstrated, not assumed. Status as of 2026-12-06; evidence in [TEST_RESULTS.md](TEST_RESULTS.md).
 
-1. `curl -I https://<dev-host>` and `https://<prod-host>` return `200` with a valid certificate.
-2. Direct access to any S3 object URL returns `403`.
-3. The dev deploy role cannot write to the prod bucket or invalidate the prod distribution (verified by a failing test, not by reading the policy).
-4. A workflow run from an unauthorized branch or without approval cannot deploy to prod.
-5. Terraform state is stored remotely, encrypted, versioned, and a concurrent `terraform apply` is blocked by the lockfile.
-6. A commit to the dev branch results in an automated dev deployment with no manual steps.
-7. A production deployment can be rolled back to the previous version using the documented procedure.
-8. Budget alerts are confirmed to fire (test with a low temporary threshold or confirm the subscription email).
-9. All of the above are documented, and the maintainer can explain each design decision without reference material.
+| # | Criterion | Status | Evidence or gap |
+|---|---|---|---|
+| 1 | `curl -I https://<dev-host>` and `https://<prod-host>` return `200` with a valid certificate. | **Met** | Smoke test on both sites |
+| 2 | Direct access to any S3 object URL returns `403`. | **Met** | Anonymous request to each bucket returns 403 |
+| 3 | The dev deploy role cannot write to the prod bucket or invalidate the prod distribution (verified by a failing test, not by reading the policy). | **Partly met** | IAM policy simulation shows an implicit deny (52 checks). A failing attempt with real credentials has not been run. |
+| 4 | A workflow run from an unauthorized branch or without approval cannot deploy to prod. | **Not met** | No GitHub-side enforcement exists on a free private repository. A branch workflow that declares the `prod` environment would be given the prod role. |
+| 5 | Terraform state is stored remotely, encrypted, versioned, and a concurrent `terraform apply` is blocked by the lockfile. | **Partly met** | Remote, encrypted and versioned are confirmed. The concurrent-run test has not been done. |
+| 6 | A commit to the dev branch results in an automated dev deployment with no manual steps. | **Met by the live workflow** | A push to `main` deploys dev. The rebuilt workflow with a smoke test has not run yet. |
+| 7 | A production deployment can be rolled back to the previous version using the documented procedure. | **Not met** | A rollback workflow and procedure exist. Neither has been run. |
+| 8 | Budget alerts are confirmed to fire (test with a low temporary threshold or confirm the subscription email). | **Not met** | Budgets exist. Delivery has not been confirmed. |
+| 9 | All of the above are documented, and the maintainer can explain each design decision without reference material. | **Partly met** | Documented. The explanation part is for the maintainer to demonstrate; [INTERVIEW_PREPARATION.md](INTERVIEW_PREPARATION.md) is the study guide. |
+
+What closes each gap is in [BRANDON_ACTION_CHECKLIST.md](../BRANDON_ACTION_CHECKLIST.md).
+
+### Scope delivered differently from the plan
+
+- **Three IAM roles** became two deploy roles plus a read-only plan role that is written but not created. Terraform is applied by the operator (ADR-018).
+- **`terraform plan` on pull requests** became format, validate, test, lint and scan on pull requests, with plans run separately from `main`, so unmerged code never receives AWS credentials.
 
 ## 5. Non-Goals
 

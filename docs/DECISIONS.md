@@ -81,6 +81,7 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
 - **Decision:** Separate roles with separate trust and permissions policies. Dev deploy has no access to prod ARNs. Prod deploy trusts only the protected `prod` GitHub environment.
 - **Alternatives considered:** One broad role with branch-based logic in the workflow. Logic in YAML is not a security boundary.
 - **Consequences:** Separation is enforced by AWS, not by GitHub. Acceptance requires a negative test proving dev cannot touch prod.
+- **Implementation note (2026-12-06):** The two deploy roles exist and are scoped as described; a policy simulation shows the dev role is denied on prod resources. The Terraform provisioning role was not built. Terraform is applied by the operator, and CI gets a read-only plan role instead. See ADR-018. The live negative test is still outstanding.
 
 ---
 
@@ -100,6 +101,7 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
 - **Context:** GitHub environment approvals are a UX gate; a modified workflow could bypass them unless the AWS side also refuses.
 - **Decision:** The prod role trust policy accepts only the `prod` environment subject. The GitHub `prod` environment requires reviewers and is restricted to protected branches. Workflow permissions are minimal. Branch protection prevents direct pushes.
 - **Consequences:** Must verify the GitHub plan supports required protections for the repository's visibility. Acceptance includes a test showing an unauthorized workflow cannot deploy to prod.
+- **Implementation note (2026-12-06): not yet met.** The trust policy part is in place: the prod role accepts only the `prod` environment subject. The GitHub part is not: the site repository, which is the one that deploys, is private on the Free plan (the infrastructure repository became public later on 2026-12-06, which does not change this), where required reviewers, deployment branch policies and branch protection are unavailable. An environment-based subject carries no branch, so any branch's workflow that declares `environment: prod` would receive the prod role. Options: make the site repository public, upgrade the plan, or customise the OIDC subject to include the branch and tighten the trust policy. This is an open decision for the maintainer.
 
 ---
 
@@ -119,6 +121,7 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
 - **Context:** Customers often own domains at GoDaddy or similar and will not transfer them.
 - **Decision:** Support both pointing external DNS at CloudFront and delegating nameservers to Route 53. MVP uses a BrinovaX-controlled domain.
 - **Consequences:** Apex-domain handling differs by provider. Domain ownership verification and safe cutover procedures must be designed in Phase 4 and documented before Phase 8.
+- **Implementation note (2026-12-06):** Only the Route 53 path is implemented. The CloudFront module creates validation and alias records in a hosted zone in this account. External DNS is not supported yet; see [CUSTOMER_ONBOARDING.md](CUSTOMER_ONBOARDING.md).
 
 ---
 
@@ -137,6 +140,7 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
 - **Context:** Learning environment; costs must stay visible and small.
 - **Decision:** AWS Budgets at $25 monthly with alerts at $5, $10, $20 actual and $25 forecasted.
 - **Consequences:** Budgets alert but do not enforce. Resources must be designed for near-zero idle cost. Details in [COST_MANAGEMENT.md](COST_MANAGEMENT.md).
+- **Implementation note (2026-12-06): the account does not match this decision.** It has a $20 budget (alerts at 85% and 100% actual, 100% forecast) and a $15 budget (100% actual, 80% forecast). Either the budgets or this ADR must change. Open decision for the maintainer.
 
 ---
 
@@ -158,6 +162,91 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
   - Blast radius: this bucket will hold dev, prod, and every customer's state. Losing it means Terraform forgets the entire platform, not only the bucket.
   - Order of operations is fixed: apply, verify behaviorally, migrate, confirm with a zero-change `terraform plan` against the remote backend, then and only then delete the local copy.
   - Backend blocks cannot reference variables. The bucket name is hardcoded in the backend block or passed with `-backend-config`.
+
+---
+
+## ADR-015: One wrapper module per website environment, adopted with `moved` blocks
+
+- **Status:** Accepted (2026-12-06). In code; takes effect on the next apply.
+- **Context:** The dev and prod roots each wired the bucket, distribution and role modules by hand. The two copies could drift apart, and a new customer meant copying and editing that wiring.
+- **Decision:** Add `modules/static-site-hosting`, which composes the three modules. Each root calls it once. `moved` blocks in the roots map the old module addresses to the new ones, so Terraform updates state addresses instead of destroying and recreating resources.
+- **Alternatives considered:**
+  - Leave the duplication: simple, but every structural change must be made twice and can be made differently.
+  - Refactor without `moved` blocks: Terraform would plan to destroy and recreate both sites, including buckets protected by `prevent_destroy`.
+  - `terraform state mv` by hand: works, but it edits state outside a reviewable plan.
+- **Consequences:** Dev and prod can differ only in inputs. The plan shows 14 moves, 2 additions, 1 in-place change and no destroy per environment. The `moved` blocks can be deleted once both environments have been applied. A change to the wrapper affects every customer, so it must go through dev first.
+
+---
+
+## ADR-016: AWS managed security headers policy and a custom error page
+
+- **Status:** Accepted (2026-12-06). In code; takes effect on the next apply.
+- **Context:** Responses carried no security headers. A missing page returned S3's 403 XML error, because a private bucket does not reveal whether a key exists.
+- **Decision:** Attach the AWS managed `SecurityHeadersPolicy` to the default cache behaviour. Map origin 403 and 404 to `/error.html` with status 404.
+- **Alternatives considered:**
+  - A custom response headers policy with a Content-Security-Policy: stronger, but a CSP has to be written for each site's scripts and can break a site silently. Left as a per-site improvement.
+  - Granting CloudFront `s3:ListBucket` so S3 returns a real 404: widens the origin's permissions to fix a presentation problem.
+  - A CloudFront Function: more moving parts than a built-in setting.
+- **Consequences:** Every hosted site must ship an `error.html`. A genuine origin permission problem also presents as a 404 to visitors, so diagnosis must look at S3 and the bucket policy directly. HSTS, once sent, commits the hostname to HTTPS in visitors' browsers for the policy's duration.
+
+---
+
+## ADR-017: Expire old object versions with lifecycle rules
+
+- **Status:** Accepted (2026-12-06). In code; takes effect on the next apply.
+- **Context:** Versioning protects against bad writes, but every deployment and every apply adds versions that were never removed. On 2026-12-06 the dev, prod and state buckets held 64, 29 and 68 noncurrent versions.
+- **Decision:** Site buckets expire noncurrent versions after 30 days (configurable from 1 to 365). The state bucket expires them after 90 days and always keeps the 10 newest. Both remove leftover delete markers and abort incomplete multipart uploads after 7 days.
+- **Alternatives considered:** Keep everything (cost and clutter grow without limit); turn versioning off (removes the recovery path); transition old versions to a colder storage class (minimum durations and per-object overhead cost more than they save at this size).
+- **Consequences:** The recovery window from S3 is finite: 30 days for site files, 90 days for state. Expiry is permanent. The first run after apply removes versions already older than the window. Site content remains fully recoverable from Git.
+
+---
+
+## ADR-018: CI validates and plans; a person applies
+
+- **Status:** Accepted (2026-12-06). Supersedes the "Terraform provisioning role" part of ADR-007. CI is in code and not yet pushed; the plan role is not created.
+- **Context:** The repository had no CI. ADR-007 imagined a CI role that could apply infrastructure. Such a role needs broad write access, including IAM, and on a repository without enforceable branch protection that is a large standing risk.
+- **Decision:**
+  - `terraform-ci.yml` runs format, validate, tests, TFLint and Trivy on every pull request with no AWS access at all.
+  - `terraform-plan.yml` runs read-only plans from `main` only, by hand and weekly for drift detection, using a role that cannot change anything. It publishes resource addresses, never the plan itself.
+  - `terraform apply` is run by the operator from a workstation.
+- **Alternatives considered:**
+  - Apply from CI after approval: the standard at larger scale, but it needs protected branches and environments to be safe, which this repository's plan does not provide.
+  - Plan on pull requests: would give AWS credentials and state access to unmerged code.
+  - Post the plan as a pull request comment: plans can contain sensitive values.
+- **Consequences:** Applies depend on the operator's credentials, which are currently the weakest part of the system. Drift is detected within a week, not prevented. Revisit when branch protection is available.
+
+---
+
+## ADR-019: Build once and promote; roll back by rebuilding a commit
+
+- **Status:** Accepted (2026-12-06). In code in the site repository; not yet pushed.
+- **Context:** The site workflow uploaded the repository folder separately to dev and to prod, with no validation and no check afterwards. A release mixed new HTML with a cached old stylesheet in visitors' browsers.
+- **Decision:** A build step produces one artifact containing only site files and a `build-info.json` with the commit. Dev receives it and is smoke tested. A manual run promotes the same artifact to prod. Assets upload before pages; pages are sent `no-cache`; the pipeline waits for the invalidation and then verifies the live site reports the expected commit. Rollback is a separate manual workflow that rebuilds a chosen commit and deploys it the same way.
+- **Alternatives considered:**
+  - Content-hashed asset filenames with long cache lifetimes: the better long-term answer, but it needs a real build tool. A `?v=` query string and short lifetimes are enough for a hand-written site.
+  - Roll back by restoring S3 object versions: possible, but it needs permissions the deploy role does not have and restores file by file.
+  - Keep artifacts for rollback: GitHub artifacts expire, so a rollback path that depends on them eventually fails.
+- **Consequences:** Rollback depends on the old commit still building with the current build script. A deployment takes longer because it waits for the invalidation. The site must pass a link check to deploy.
+
+---
+
+## ADR-020: Accept three scanner findings for now
+
+- **Status:** Accepted (2026-12-06). Review before hosting a paying customer.
+- **Context:** Trivy reports CloudFront access logging disabled (AWS-0010), no WAF (AWS-0011) and no customer-managed KMS key on buckets (AWS-0132).
+- **Decision:** Accept all three and list them in `.trivyignore` with reasons, so the scan stays meaningful for anything new.
+- **Reasoning:** Logging adds a bucket and storage that nobody would review yet. A web ACL has a fixed monthly charge per distribution, and these sites accept only `GET` and `HEAD` against a private origin. Site content is public, so a managed key adds cost without protecting a secret.
+- **Consequences:** Less evidence after an incident and less defence in depth. The state bucket is the best candidate for a customer-managed key later. Detail in [SECURITY.md](SECURITY.md).
+
+---
+
+## ADR-021: Track the environments' non-secret variable files
+
+- **Status:** Accepted by the maintainer before this review; recorded 2026-12-06. The repository was made public later that day with these files and their history, so the values below are now public. They are identifiers, not credentials; the history was scanned for access keys and private keys and none were found.
+- **Context:** `.gitignore` ignores every `*.tfvars` file except three that are explicitly allowed: bootstrap, dev and prod. They contain the AWS account ID, the hosted zone ID and GitHub repository IDs.
+- **Decision:** Keep tracking them. They make the environments reproducible from the repository alone, and none of the values is a credential.
+- **Alternatives considered:** Untrack them and keep only `.example` files: cleaner for a public repository, but the real values then live only on one laptop. Supplying values through CI variables: there is no CI apply.
+- **Consequences:** The account ID and zone ID are in Git history. If the repository is made public they become public; removing them afterwards requires rewriting history. Example files now exist beside each real one, so either choice is ready.
 
 ---
 

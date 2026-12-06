@@ -1,0 +1,16 @@
+# Trivy findings accepted for this architecture. Each entry is a decision,
+# recorded in docs/SECURITY.md under "Accepted risks". Review when the
+# platform takes on paying customers.
+
+# CloudFront access logging is off. Standard logs need a log bucket with ACLs
+# enabled and add storage cost. Planned with monitoring (docs/OPERATIONS_RUNBOOK.md).
+AWS-0010
+
+# No WAF on the distributions. A web ACL has a fixed monthly cost, and these
+# sites are static, accept GET and HEAD only, and have a private origin.
+AWS-0011
+
+# Buckets use SSE-S3 (AES256), not a customer-managed KMS key. Site content is
+# public by design. A CMK adds cost per key and per request, and CloudFront
+# OAC would need a key policy. Worth revisiting for the state bucket.
+AWS-0132
