@@ -25,3 +25,6 @@ crash.*.log
 
 # Separate website repository
 /customers/brandon_portfolio/site/
+# Provider lock files belong to root configurations, not reusable modules.
+# `terraform init` creates these when a module's tests are run locally.
+/modules/**/.terraform.lock.hcl
