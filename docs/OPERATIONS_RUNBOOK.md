@@ -61,7 +61,7 @@ terraform -chdir=customers/brandon_portfolio/dev plan
 terraform -chdir=customers/brandon_portfolio/prod plan
 ```
 
-"No changes" means AWS matches the code. Anything else is either an unapplied change or something edited outside Terraform. Once the plan role exists, the weekly "Terraform plan and drift check" workflow does this automatically and fails when a plan is not empty.
+"No changes" means AWS matches the code. Anything else is either an unapplied change or something edited outside Terraform. Once the plan role exists and the schedule is restored in the workflow, the weekly "Terraform plan and drift check" workflow does this automatically and fails when a plan is not empty.
 
 ### Verify security posture
 

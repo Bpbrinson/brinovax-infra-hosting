@@ -209,7 +209,7 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
 - **Context:** The repository had no CI. ADR-007 imagined a CI role that could apply infrastructure. Such a role needs broad write access, including IAM, and on a repository without enforceable branch protection that is a large standing risk.
 - **Decision:**
   - `terraform-ci.yml` runs format, validate, tests, TFLint and Trivy on every pull request with no AWS access at all.
-  - `terraform-plan.yml` runs read-only plans from `main` only, by hand and weekly for drift detection, using a role that cannot change anything. It publishes resource addresses, never the plan itself.
+  - `terraform-plan.yml` runs read-only plans from `main` only, by hand (the weekly drift schedule was removed on 2026-12-22 until the plan role is created), using a role that cannot change anything. It publishes resource addresses, never the plan itself.
   - `terraform apply` is run by the operator from a workstation.
 - **Alternatives considered:**
   - Apply from CI after approval: the standard at larger scale, but it needs protected branches and environments to be safe, which this repository's plan does not provide.

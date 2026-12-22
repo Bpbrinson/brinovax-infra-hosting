@@ -124,7 +124,7 @@ The live roots call the wrapper module. They were migrated from calling the thre
 
 ```text
 pull request ─► Terraform CI: fmt, validate, test, TFLint, Trivy      (no AWS access)
-manual / weekly on main ─► read-only plan per environment             (needs the plan role)
+manual run on main      ─► read-only plan per environment             (needs the plan role)
 apply ─► the operator, by hand
 ```
 

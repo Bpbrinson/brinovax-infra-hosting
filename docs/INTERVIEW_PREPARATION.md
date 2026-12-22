@@ -1140,7 +1140,7 @@ Open [.trivyignore](../.trivyignore). For each suppressed check, write two sente
 **What I implemented**
 
 - A smoke test that runs after every deployment and can be run by hand against either environment.
-- A scheduled plan workflow that fails when live infrastructure differs from code. It is written but not enabled, because its role has not been applied.
+- A scheduled plan workflow that fails when live infrastructure differs from code. It is written but not enabled: its role has not been applied, and its weekly schedule was removed until it is.
 - AWS Budgets alerts exist in the account. They were created outside this repository.
 - A runbook with diagnostic steps for the common failures.
 

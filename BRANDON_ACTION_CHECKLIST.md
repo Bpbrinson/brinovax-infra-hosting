@@ -14,7 +14,7 @@ Updated 2026-12-22.
 2. **P1-4** State-lock test, at your next real infrastructure change.
 3. **P0-1 (remainder)** MFA on your IAM user; retire the older access key. Deferred by you; the largest remaining risk.
 4. **P2-2** License (leaving none is a valid choice).
-5. **P1-6** Plan role and drift detection, or remove the weekly schedule that currently skips itself.
+5. **P1-6** Plan role and drift detection (optional). The weekly schedule was removed on 2026-12-22; restoring it is one extra step if you set the role up.
 6. **P2-4** Update the portfolio page, résumé and LinkedIn.
 7. **P2-5** Interview study.
 8. **P3** when you have time.

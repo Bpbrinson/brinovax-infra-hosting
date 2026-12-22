@@ -2,16 +2,18 @@ name: Terraform plan and drift check
 
 # Authenticated, read-only plans of the live environments.
 #   - Run by hand to see what a merged change would do.
-#   - Runs weekly to detect drift: a plan that is not empty fails the run,
-#     and GitHub emails the failure.
+#   - Doubles as a drift check: a plan that is not empty fails the run.
+#   - The weekly schedule was removed on 2026-12-22 because the plan role has
+#     not been created, so every scheduled run only skipped itself. To bring
+#     it back once the role exists, add under "on:":
+#         schedule:
+#           - cron: "17 13 * * 1" # Mondays 13:17 UTC
 #
 # It only ever runs from the default branch, so pull request code never
 # receives AWS credentials. The role it assumes cannot change any resource.
 # Nothing is applied here. Applying is a manual, operator-run step.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 13 * * 1" # Mondays 13:17 UTC
 
 permissions:
   contents: read
