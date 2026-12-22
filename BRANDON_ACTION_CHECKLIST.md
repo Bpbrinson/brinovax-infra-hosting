@@ -20,6 +20,8 @@ Updated 2026-12-22.
 
 Deferred by decision: **P1-1** production gate (accepted risk).
 
+For help with the portfolio page, an Upwork profile or interview practice from another AI assistant, give it [docs/AI_ASSISTANT_BRIEF.md](docs/AI_ASSISTANT_BRIEF.md). It states what is verified and what wording to avoid.
+
 Conventions: commands are PowerShell, run from `C:\Users\brand\OneDrive\Documents\new-brinovax` unless a task says otherwise. Bash scripts run through `& "C:\Program Files\Git\bin\bash.exe" <script>`. If any step's result differs from "Expected", stop and investigate before continuing.
 
 ---
