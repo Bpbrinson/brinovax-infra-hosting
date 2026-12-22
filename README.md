@@ -143,7 +143,7 @@ Variable files: each root has a `terraform.tfvars.example`. The state bucket is 
 | Workflow | Trigger | What it does | AWS access |
 |---|---|---|---|
 | [terraform-ci.yml](.github/workflows/terraform-ci.yml) | Pull requests and pushes to `main` that touch Terraform | Format, validate, `terraform test`, TFLint, Trivy | None |
-| [terraform-plan.yml](.github/workflows/terraform-plan.yml) | Manual, and weekly | Read-only plan of each environment; fails if the plan is not empty (drift) | Read-only role, `main` only. Inactive until that role is created. |
+| [terraform-plan.yml](.github/workflows/terraform-plan.yml) | Manual only (weekly schedule removed until the plan role exists) | Read-only plan of each environment; fails if the plan is not empty (drift) | Read-only role, `main` only. Inactive until that role is created. |
 
 **Website (site repository)**
 
