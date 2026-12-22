@@ -4,27 +4,22 @@ Created 2026-12-06. Every task here needs you: an approval, a credential, a deci
 
 ## Where things stand
 
-Updated 2026-12-06 (evening), after you made this repository public and asked for both branches to be pushed.
+Updated 2026-12-22.
 
-- **Pushed, not merged, not applied.** Both branches are on GitHub:
-  - this repository (public), branch `feat/platform-hardening`, with a pull request open so CI runs;
-  - the site repository (private), branch `feat/deploy-hardening`.
-- **No Terraform has been applied and nothing has been deployed.** The live sites still run the previous code and the previous deploy workflow.
-- **Done since the first version of this list:** P0-2 (dev `WEBSITE_URL`), P0-3 (`resume.pdf`), the root half of P0-1, the push half of P0-5, and P2-1/P2-3 were settled by making this repository public.
+**Done and verified:** Terraform applied to bootstrap, dev and prod; both repositories merged; site promoted to production; `moved` blocks removed; rollback tested on dev; live isolation test passed; ADR-013 corrected; budget alerts pointed at your current mailbox. Evidence is in section 6 of [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
 
-## Recommended order
+## What is left
 
-1. **P0-1 (remainder)** MFA on your IAM user; retire the older access key.
-2. **P0-4** Review and apply the Terraform changes: bootstrap, dev, prod (includes the lock test, **P1-4**).
-3. **P0-5 (remainder)** Merge the infrastructure pull request once its checks are green.
-4. **P0-6** Merge the site branch (deploys dev), then promote to prod.
-5. **P1-2**, **P1-3** Isolation test and rollback test.
-6. **P1-1** Decide how to enforce the production gate.
-7. **P1-5**, **P1-6**, **P1-7** Budgets, plan role, clean-up.
-8. **P2-2**, **P2-4** License; update the portfolio text once the claims are true.
-9. **P3** when you have time.
+1. **P1-5 (remainder)** Confirm a budget alert email actually arrives.
+2. **P1-4** State-lock test, at your next real infrastructure change.
+3. **P0-1 (remainder)** MFA on your IAM user; retire the older access key. Deferred by you; the largest remaining risk.
+4. **P2-2** License (leaving none is a valid choice).
+5. **P1-6** Plan role and drift detection, or remove the weekly schedule that currently skips itself.
+6. **P2-4** Update the portfolio page, résumé and LinkedIn.
+7. **P2-5** Interview study.
+8. **P3** when you have time.
 
-**P2-5 (interview study) does not wait for any of this.** Start it now. Steps 2 to 5 turn "written" into "verified", which changes how you may describe the project, not what you need to understand.
+Deferred by decision: **P1-1** production gate (accepted risk).
 
 Conventions: commands are PowerShell, run from `C:\Users\brand\OneDrive\Documents\new-brinovax` unless a task says otherwise. Bash scripts run through `& "C:\Program Files\Git\bin\bash.exe" <script>`. If any step's result differs from "Expected", stop and investigate before continuing.
 
@@ -263,7 +258,7 @@ Expected: the last lines list the built files, with no `::error` line, and the c
 
 - [x] Committed, pushed, pull request opened (2026-12-06)
 - [x] Checks green: first run of Terraform CI on pull request #1, 12 of 12 jobs passed (2026-12-06)
-- [ ] Merged by you
+- [x] Merged by you (2026-12-08)
 
 **Why you:** pushing to a remote needs your approval (rule 8). The CI workflows have never run on GitHub, so the first run is itself a test.
 
@@ -299,8 +294,8 @@ git pull
 
 ## P0-6 Ship the new site pipeline: deploy dev, then production
 
-- [ ] Pushed and merged; dev deployed and smoke tested
-- [ ] Promoted to prod and verified
+- [x] Pushed and merged; dev deployed and smoke tested (2026-12-08)
+- [x] Promoted to prod and verified (2026-12-08)
 
 **Why you:** pushing to `main` in the site repository deploys to dev automatically, and promoting to prod is a production deployment (rule 3).
 
@@ -409,7 +404,7 @@ If step 3 does not refuse, the rule is not working and the branch's copy of the 
 
 ## P1-2 Run the live isolation test
 
-- [ ] Done
+- [x] Done 2026-12-22: both attempts refused with `AccessDenied`; nothing written to the prod bucket
 
 **Why you:** it runs a workflow that attempts a write against production (expected to be refused). That needs your approval.
 
@@ -448,7 +443,7 @@ Expected: no output.
 
 ## P1-3 Test the rollback workflow on dev
 
-- [ ] Done
+- [x] Done 2026-12-22: dev rolled back and forward, 49 seconds each
 
 **Why you:** it is a deployment, and it needs two real releases to exist.
 
