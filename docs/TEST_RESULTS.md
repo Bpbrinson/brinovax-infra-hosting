@@ -154,7 +154,28 @@ Outstanding: rerun both after `terraform apply`. Both should then report 9 passe
 | Site `scripts/build.sh` with `LINK_CHECK=warn` (rollback mode) and a broken link | Warns and still builds | Warned, exit 0 | Pass |
 | Site `scripts/smoke-test.sh` against prod | Passes | Passed | Pass |
 
-## 6. Not tested
+## 6. Results after deployment (2026-12-08 to 2026-12-22)
+
+The sections above record the state before anything was applied. These were run afterwards. The site repository is private, so its run links open only for the maintainer.
+
+| Test | Date | Result |
+|---|---|---|
+| Terraform apply, bootstrap, dev, prod (by the maintainer) | 2026-12-06 to 2026-12-08 | Applied. Follow-up plans for dev and prod report `No changes.` |
+| `tests/smoke-test.sh`, dev and prod | 2026-12-08, repeated 2026-12-22 | 9 passed, 0 failed on each (the 404 page and HSTS header checks now pass) |
+| `tests/aws-readonly-checks.sh` | 2026-12-08 | 35 passed, 0 failed |
+| `tests/iam-isolation-checks.sh` | 2026-12-08 | 52 passed, 0 failed |
+| New deploy pipeline, push to `main` (dev only) | 2026-12-08 and 2026-12-22 | Build, deploy to dev and smoke test (7 checks) succeeded; promote job skipped as designed |
+| New deploy pipeline, manual run (dev, then promote to prod) | 2026-12-08 | All three jobs succeeded; prod served the promoted commit |
+| Rollback workflow, first attempt with a short SHA | 2026-12-08 | **Failed** at checkout: `actions/checkout` accepts only a full SHA, branch or tag. Fixed in the workflow (it now resolves short SHAs and tags itself). |
+| Rollback workflow, dev back to the previous release | 2026-12-22 | Passed in 49 seconds, start to finish. Smoke test confirmed dev served the older commit. [Run](https://github.com/Bpbrinson/brinovax-portfolio-site/actions/runs/50951550342) |
+| Rollback workflow, dev forward to the current release | 2026-12-22 | Passed in 49 seconds. [Run](https://github.com/Bpbrinson/brinovax-portfolio-site/actions/runs/50952248493) |
+| Live isolation test (dev role, real credentials, against prod) | 2026-12-22 | Passed: `PASS: write to prod refused with AccessDenied` and `PASS: invalidation of prod refused with AccessDenied`. No `isolation-test.txt` in the prod bucket afterwards. [Run](https://github.com/Bpbrinson/brinovax-portfolio-site/actions/runs/50952350707) |
+| `moved` blocks removed | 2026-12-21 | Dev and prod plans report `No changes.`; offline suite 17 of 17 |
+| Terraform CI on GitHub | 2026-12-06 onward | Passed on pull requests #1 and #3 and on `main` |
+
+Still not tested after this: a rollback of **prod** (only dev was rolled back), state-lock contention, any restore from the disaster recovery document, receipt of a budget alert email, and the plan role and drift workflow (the role has not been created).
+
+## 7. Not tested before deployment
 
 Each of these is real remaining work. None is claimed as working.
 
