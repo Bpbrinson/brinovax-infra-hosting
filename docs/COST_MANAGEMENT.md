@@ -17,13 +17,13 @@ BrinovaX is intended to be a competitively priced hosting business. Cost efficie
 |---|---|
 | Month-to-date spend, whole account, 2026-12-06 | $4.05 |
 | Budget "My Monthly Cost Budget" | $20 a month. Alerts at 85% and 100% actual, 100% forecast. Has an email subscriber. |
-| Budget "brinovax-brinovax-budget-dev" | $15 a month. Alerts at 100% actual, 80% forecast. |
+| Budget "brinovax-brinovax-budget-dev" | $15 a month, filtered by cost allocation tags. Alerts at 100% actual, 80% forecast. Has an email subscriber. |
 | Hosted zones in the account | 3 (this platform uses one) |
 
 Important limits on these numbers:
 
 - **The $4.05 is the whole account**, not this platform. The account also holds older resources this repository does not manage. The platform's own share has not been separated out.
-- **Neither budget matches ADR-013**, which describes a $25 budget with alerts at $5, $10 and $20 actual and $25 forecast. One of the two has to change (checklist P1-5).
+- **ADR-013 now describes these two budgets.** It was corrected on 2026-12-21; it previously described a single $25 budget that never existed.
 - **Alert delivery is unconfirmed.** Nobody has checked that the emails arrive.
 
 ## 3. What this platform costs (estimate)

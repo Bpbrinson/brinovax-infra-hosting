@@ -149,8 +149,8 @@ Expected: the last lines list the built files, with no `::error` line, and the c
 ## P0-4 Review and apply the Terraform changes
 
 - [x] bootstrap applied by you; verified read-only 2026-12-07 (lifecycle rule enabled, ownership `BucketOwnerEnforced`)
-- [ ] dev applied and verified
-- [ ] prod applied and verified
+- [x] dev applied by you; verified 2026-12-08 (smoke test 9 of 9)
+- [x] prod applied by you; verified 2026-12-08 (smoke test 9 of 9, read-only checks 35 of 35, isolation simulation 52 of 52)
 
 **Why you:** `terraform apply` changes live AWS resources. Rule 1: never without your explicit approval. The prod step changes the production distribution.
 
@@ -508,8 +508,8 @@ If P0-4 is already finished: a plan with no changes does not stop at a prompt, s
 
 ## P1-5 Reconcile the budgets and confirm alerts arrive
 
-- [ ] Decision made (budgets or ADR)
-- [ ] Alert email confirmed
+- [x] Decision made 2026-12-21: budgets stay as they are; ADR-013 and the cost document were corrected to match
+- [ ] Alert email confirmed (all five alerts were re-pointed to the maintainer's current mailbox on 2026-12-21; receipt of a real alert is still unproven)
 
 **Why you:** it is your money and your mailbox.
 
@@ -610,7 +610,7 @@ aws budgets describe-budgets --account-id $acct --query "Budgets[].[BudgetName,B
 
 ## P1-7 Remove the `moved` blocks
 
-- [ ] Done
+- [x] Done 2026-12-21: blocks removed from dev and prod; both plans report `No changes.`; offline checks 17 of 17
 
 **Why you:** it can only happen after you have applied both environments, and it ends with a plan against live state.
 

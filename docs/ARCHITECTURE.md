@@ -109,7 +109,7 @@ platform/ci-roles/                 Root for account-level CI roles (in code, not
 templates/customer-environment/    Source for the generator
 ```
 
-**Live** roots call the three building-block modules directly. **In code**, they call the wrapper, with `moved` blocks so existing resources keep their identity. The plan for that change shows 14 moves and nothing destroyed.
+The live roots call the wrapper module. They were migrated from calling the three building-block modules directly, using `moved` blocks so existing resources kept their identity: 14 moves and nothing destroyed. The change was applied to dev and prod on 2026-12-08 and the `moved` blocks were removed on 2026-12-21, after which both plans report no changes.
 
 ### Remote state (live)
 
