@@ -148,7 +148,7 @@ Expected: the last lines list the built files, with no `::error` line, and the c
 
 ## P0-4 Review and apply the Terraform changes
 
-- [ ] bootstrap applied
+- [x] bootstrap applied by you; verified read-only 2026-12-07 (lifecycle rule enabled, ownership `BucketOwnerEnforced`)
 - [ ] dev applied and verified
 - [ ] prod applied and verified
 
@@ -364,8 +364,8 @@ git pull
 
 ## P1-1 Decide how to enforce the production gate
 
-- [ ] Decision made
-- [ ] Implemented and tested
+- [x] Decision made 2026-12-07: the site repository stays private and no enforced gate is added for now. Accepted risk for a single-maintainer project; may be revisited later. The options below are kept for that day.
+- [ ] Implemented and tested (deferred)
 
 **Why you:** it is a choice about repository visibility, money, or a GitHub OIDC setting. All three are yours.
 
