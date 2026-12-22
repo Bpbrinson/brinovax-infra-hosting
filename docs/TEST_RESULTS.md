@@ -170,10 +170,11 @@ The sections above record the state before anything was applied. These were run 
 | Rollback workflow, dev back to the previous release | 2026-12-22 | Passed in 49 seconds, start to finish. Smoke test confirmed dev served the older commit. [Run](https://github.com/Bpbrinson/brinovax-portfolio-site/actions/runs/50951550342) |
 | Rollback workflow, dev forward to the current release | 2026-12-22 | Passed in 49 seconds. [Run](https://github.com/Bpbrinson/brinovax-portfolio-site/actions/runs/50952248493) |
 | Live isolation test (dev role, real credentials, against prod) | 2026-12-22 | Passed: `PASS: write to prod refused with AccessDenied` and `PASS: invalidation of prod refused with AccessDenied`. No `isolation-test.txt` in the prod bucket afterwards. [Run](https://github.com/Bpbrinson/brinovax-portfolio-site/actions/runs/50952350707) |
+| State-lock contention, dev | 2026-12-22 | Passed, as reported by the maintainer: with `terraform apply` held at its prompt, a second `terraform plan` was refused with a state lock error. Output not captured. A temporary tag used to create a pending change was applied and then removed; follow-up plan reports `No changes.` |
 | `moved` blocks removed | 2026-12-21 | Dev and prod plans report `No changes.`; offline suite 17 of 17 |
 | Terraform CI on GitHub | 2026-12-06 onward | Passed on pull requests #1 and #3 and on `main` |
 
-Still not tested after this: a rollback of **prod** (only dev was rolled back), state-lock contention, any restore from the disaster recovery document, receipt of a budget alert email, and the plan role and drift workflow (the role has not been created).
+Still not tested after this: a rollback of **prod** (only dev was rolled back), any restore from the disaster recovery document, receipt of a budget alert email, and the plan role and drift workflow (the role has not been created).
 
 ## 7. Not tested before deployment
 
