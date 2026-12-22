@@ -11,13 +11,12 @@ Updated 2026-12-22.
 ## What is left
 
 1. **P1-5 (remainder)** Confirm a budget alert email actually arrives.
-2. **P1-4** State-lock test, at your next real infrastructure change.
-3. **P0-1 (remainder)** MFA on your IAM user; retire the older access key. Deferred by you; the largest remaining risk.
-4. **P2-2** License (leaving none is a valid choice).
-5. **P1-6** Plan role and drift detection (optional). The weekly schedule was removed on 2026-12-22; restoring it is one extra step if you set the role up.
-6. **P2-4** Update the portfolio page, résumé and LinkedIn.
-7. **P2-5** Interview study.
-8. **P3** when you have time.
+2. **P0-1 (remainder)** MFA on your IAM user; retire the older access key. Deferred by you; the largest remaining risk.
+3. **P2-2** License (leaving none is a valid choice).
+4. **P1-6** Plan role and drift detection (optional). The weekly schedule was removed on 2026-12-22; restoring it is one extra step if you set the role up.
+5. **P2-4** Update the portfolio page, résumé and LinkedIn.
+6. **P2-5** Interview study.
+7. **P3** when you have time.
 
 Deferred by decision: **P1-1** production gate (accepted risk).
 
@@ -485,7 +484,7 @@ Expected: no output.
 
 ## P1-4 Confirm state locking blocks a second run
 
-- [ ] Done
+- [x] Done. Run by the maintainer on 2026-12-22 on dev: `apply` held at its prompt, a second `plan` was refused. Result reported by the maintainer; the terminal output was not captured.
 
 **Why you:** it needs an `apply` held at its confirmation prompt, which only happens with your approval. Open since PROGRESS step 1.7.
 
