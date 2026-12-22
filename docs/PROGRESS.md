@@ -115,7 +115,7 @@ Scope additions:
 
 ## Open Questions
 
-- Budgets: keep $15/$20 as created in the console, or change to the $25 plan with $5/$10/$20 actual and $25 forecast alerts per ADR-013? Whichever wins, the other document changes.
+- ~~Budgets: keep $15/$20 as created in the console, or change to the $25 plan with $5/$10/$20 actual and $25 forecast alerts per ADR-013? Whichever wins, the other document changes.~~ Answered 2026-12-21: keep the $15 and $20 budgets; ADR-013 was corrected to describe them.
 
 - ~~Which domain will the MVP use?~~ Answered: `portfolio.brinovax.com`, in a Route 53 zone in this account.
 - ~~Is the GitHub repository public or private, and does the plan support required environment protections?~~ Answered 2026-12-06: both repositories were private on the Free plan, which does **not** support environment protection rules or branch protection. Later that day the infrastructure repository was made public; the site repository, which holds the deploy workflow, is still private. How to enforce the production gate is now the open question (checklist P1-1).

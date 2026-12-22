@@ -134,13 +134,15 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
 
 ---
 
-## ADR-013: $25/month development budget with tiered alerts
+## ADR-013: Two small monthly budgets with email alerts
 
 - **Status:** Accepted (Phase 0)
 - **Context:** Learning environment; costs must stay visible and small.
-- **Decision:** AWS Budgets at $25 monthly with alerts at $5, $10, $20 actual and $25 forecasted.
+- **Decision:** Two AWS Budgets, both monthly, both alerting by email:
+  - "My Monthly Cost Budget": $20 for the whole account. Alerts at 85% actual ($17), 100% actual ($20) and 100% forecast.
+  - "brinovax-brinovax-budget-dev": $15, filtered by cost allocation tags. Alerts at 100% actual ($15) and 80% forecast ($12).
 - **Consequences:** Budgets alert but do not enforce. Resources must be designed for near-zero idle cost. Details in [COST_MANAGEMENT.md](COST_MANAGEMENT.md).
-- **Implementation note (2026-12-06): the account does not match this decision.** It has a $20 budget (alerts at 85% and 100% actual, 100% forecast) and a $15 budget (100% actual, 80% forecast). Either the budgets or this ADR must change. Open decision for the maintainer.
+- **Revision (2026-12-21):** this ADR originally described one $25 budget with alerts at $5, $10 and $20 actual and $25 forecast. The account never matched that. The maintainer chose to keep the budgets as they are and correct the record: the real limits are stricter than $25, and with spend near $4 a month a $5 alert would fire most months. Still open: confirming that an alert email is actually received (checklist P1-5).
 
 ---
 

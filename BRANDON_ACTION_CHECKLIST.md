@@ -508,7 +508,7 @@ If P0-4 is already finished: a plan with no changes does not stop at a prompt, s
 
 ## P1-5 Reconcile the budgets and confirm alerts arrive
 
-- [ ] Decision made (budgets or ADR)
+- [x] Decision made 2026-12-21: budgets stay as they are; ADR-013 and the cost document were corrected to match
 - [ ] Alert email confirmed
 
 **Why you:** it is your money and your mailbox.
