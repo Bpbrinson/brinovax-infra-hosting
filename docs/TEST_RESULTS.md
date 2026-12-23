@@ -178,7 +178,7 @@ Still not tested after this: a rollback of **prod** (only dev was rolled back), 
 
 ## 7. Not tested before deployment
 
-Each of these is real remaining work. None is claimed as working.
+This table is the record as of 2026-12-06, before deployment. Section 6 lists what has been run since, and what is still untested. The task numbers in the last column refer to a working checklist that is no longer kept in this repository.
 
 | Item | Why it was not run | Where it is tracked |
 |---|---|---|
@@ -187,7 +187,7 @@ Each of these is real remaining work. None is claimed as working.
 | Live negative isolation test (dev role attempting a prod write) | Needs a workflow run and an attempted production write. The workflow is written. | P1-2 |
 | Rollback workflow | Needs a workflow run | P1-3 |
 | Read-only plan role and the plan / drift workflow | The role does not exist yet. Its permissions have never been used for a real plan and may need additions. | P1-6 |
-| State lock with two concurrent runs | Needs an apply held at its prompt; open since PROGRESS step 1.7 | P1-4 |
+| State lock with two concurrent runs | Needs an apply held at its prompt | P1-4 |
 | Restoring an object or state file from an S3 version | A restore changes live data | [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) |
 | Budget alert delivery | Needs your mailbox | P1-5 |
 | A second real customer end to end | Would create paid resources and DNS records | [CUSTOMER_ONBOARDING.md](CUSTOMER_ONBOARDING.md) |
