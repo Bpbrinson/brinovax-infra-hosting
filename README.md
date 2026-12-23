@@ -1,16 +1,34 @@
 # BrinovaX Hosting Platform
 
-Terraform and GitHub Actions for hosting static websites on AWS: a private S3 bucket behind CloudFront, HTTPS on a custom domain, separate development and production environments, and keyless deployments through GitHub OIDC.
+Secure static website hosting on AWS, built with Terraform and GitHub Actions.
 
-It currently hosts one site, the maintainer's own portfolio, in two environments. It is built so that a second site is a generated configuration, not a rewrite. It has not hosted a paying customer.
+**Live site:** https://portfolio.brinovax.com · **Technical case study:** https://portfolio.brinovax.com/case-study.html
+
+## At a glance
+
+**What it does.** It hosts a static website from a private S3 bucket behind CloudFront, over HTTPS on a custom domain, in separate development and production environments. Every AWS resource is defined in Terraform. Website updates are deployed by GitHub Actions, which holds no AWS access keys.
+
+**The problem it solves.** A small business wants a website on its own domain that is served over HTTPS, costs little while nobody is visiting, and is safe to update. A public S3 bucket, a virtual server, or deploy keys stored in a CI system each give one of those up.
+
+| | |
+|---|---|
+| **Architecture** | Route 53 points the domain at CloudFront. CloudFront serves the site over HTTPS with an ACM certificate and reads a private S3 bucket through Origin Access Control. Each environment has its own copy. |
+| **Technologies** | Terraform, Amazon S3, CloudFront, ACM, Route 53, IAM, GitHub Actions with OIDC, Bash |
+| **Security** | No public bucket access, a bucket policy limited to one distribution, HTTPS only, managed security headers, no AWS keys stored in GitHub, and one deploy role per environment limited to one bucket and one distribution |
+| **Automation** | Website: build once, deploy to development, smoke test, then promote the same build to production. Terraform: checked in CI when infrastructure files change, then planned and applied by hand. |
+| **Deployed and tested** | One site, the maintainer's own portfolio, is live in development and production. 36 Terraform tests, 35 live configuration checks, 52 IAM policy simulations, and a live test in which the development role was refused on production. Rollback was tested on development only. |
+
+It has not hosted a paying customer. A second site's configuration was generated and validated offline, but no second site has been deployed. What was tested, and what was not, is in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md). Open risks are in [docs/SECURITY.md](docs/SECURITY.md).
+
+**How it was built.** I led the architecture and implementation of this AWS hosting platform, made the infrastructure decisions documented in [docs/DECISIONS.md](docs/DECISIONS.md), reviewed Terraform plans, performed infrastructure deployments, and maintain both environments. I used AI coding assistance to develop and review portions of the Terraform configuration, automated tests, GitHub Actions workflows, and documentation. I remain responsible for understanding, validating, and operating the infrastructure.
 
 > **Status, 2026-12-23.** Both environments run on this code. The hardening changes (security headers, error pages, version expiry, a module refactor, CI) were applied between 2026-12-06 and 2026-12-08, and the workflows have run on GitHub. [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) records what was tested and what was not.
 
 ## 1. The problem
 
-A small business wants a website that is fast, served over HTTPS on its own domain, cheap to run, and safe to update. The usual shortcuts each give something up: a public S3 bucket exposes the origin, a virtual server needs patching and costs money while idle, and deploy keys stored in a CI system are a standing credential waiting to leak.
+A small business wants a website that is served over HTTPS on its own domain, cheap to run, and safe to update. The usual shortcuts each give something up: a public S3 bucket exposes the origin, a virtual server needs patching and costs money while idle, and deploy keys stored in a CI system are a standing credential waiting to leak.
 
-This platform is one repeatable pattern that avoids those trade-offs, with every resource defined in code and every deployment automated.
+This platform is one repeatable pattern that avoids those trade-offs, with every resource defined in code and every website deployment automated. Terraform changes are applied by hand.
 
 ## 2. Live sites
 
@@ -64,7 +82,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 | Area | Used |
 |---|---|
 | Infrastructure as code | Terraform 1.11+ (AWS provider 6.x), S3 backend with native locking, `terraform test` |
-| AWS | S3, CloudFront, Origin Access Control, ACM, Route 53, IAM, STS, Budgets |
+| AWS | S3, CloudFront, Origin Access Control, ACM, Route 53, IAM, STS. AWS Budgets alerts were set up by hand in the console, not in Terraform. |
 | CI/CD | GitHub Actions, OIDC federation, composite actions, GitHub environments |
 | Quality and security | `terraform fmt` / `validate` / `test`, TFLint, Trivy, IAM policy simulator |
 | Scripting | Bash (tests, build, smoke test), PowerShell (customer generator) |
@@ -73,7 +91,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 - **Private origin.** Public access is blocked on the bucket. The bucket policy allows reads only from the one CloudFront distribution in front of it.
 - **Keyless deployment.** GitHub Actions exchanges a short-lived OIDC token for a role. No AWS access keys exist in GitHub.
-- **Least privilege, per environment.** Each deploy role can write to one bucket and invalidate one distribution. The dev role cannot touch prod, verified by policy simulation.
+- **Least privilege, per environment.** Each deploy role can write to one bucket and invalidate one distribution. The dev role cannot touch prod, verified by policy simulation and by a live test with real credentials.
 - **Isolated, locked state.** One state file per environment in a versioned, encrypted bucket, with locking.
 - **Build once, promote.** Production receives the exact artifact that passed the smoke test on dev.
 - **Reusable.** One wrapper module defines an environment. A script generates a new customer's dev and prod configuration from a template.
@@ -164,7 +182,7 @@ The deploy, rollback, and isolation-test workflows have run on GitHub. The resul
 | Storage | Block Public Access, ACLs disabled, HTTPS-only bucket policy, encryption at rest, versioning |
 | Origin | Origin Access Control with SigV4; bucket policy conditioned on the distribution's ARN |
 | Transport | HTTPS only, TLS 1.2 minimum, DNS-validated certificate |
-| Browser | AWS managed security headers policy (in code, pending apply) |
+| Browser | AWS managed security headers policy |
 | Identity | OIDC with an exact subject and audience; no wildcards; no stored keys |
 | Permissions | Resource-scoped policies; no wildcard resources on S3 or CloudFront actions |
 | Pipeline | Actions pinned to commit SHAs; minimal job permissions; no credentials for pull request code |
@@ -185,13 +203,14 @@ The limit: both environments share one AWS account, one state bucket and one DNS
 | Lint and security scan | TFLint, Trivy | Clean; three accepted findings |
 | Live configuration | `tests/aws-readonly-checks.sh` | 35 of 35 |
 | IAM isolation | `tests/iam-isolation-checks.sh` (policy simulator) | 52 of 52 |
-| Live site | `tests/smoke-test.sh` | 7 of 9; the two failures are the changes awaiting apply |
+| Live site | `tests/smoke-test.sh` | 9 of 9 on each site (2026-12-22) |
+| Live isolation | Isolation-test workflow in the site repository | Dev role refused on prod with `AccessDenied` (2026-12-22) |
 
 Every result, and everything not yet tested, is in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md).
 
 ## 13. Monitoring and disaster recovery
 
-- Every deployment ends with a smoke test. AWS Budgets send cost alerts.
+- Every deployment ends with a smoke test. Two AWS Budgets with email alerts were set up by hand in the console; they are not managed by Terraform, and receipt of an alert email has not been confirmed.
 - There is no uptime alerting between deployments yet. Options and their costs are in [docs/OPERATIONS_RUNBOOK.md](docs/OPERATIONS_RUNBOOK.md).
 - Site files and Terraform state are versioned in S3. The site can be redeployed from Git at any commit.
 - Recovery procedures are in [docs/DISASTER_RECOVERY.md](docs/DISASTER_RECOVERY.md). They are documented, not rehearsed.
@@ -216,8 +235,9 @@ Recorded as ADRs in [docs/DECISIONS.md](docs/DECISIONS.md). The ones that shape 
 
 ## 16. Current limitations
 
-- **The production deployment gate is not enforced by GitHub.** On a free private repository there are no environment reviewers or branch restrictions, so the gate is a condition in the workflow file.
-- **Terraform is run with a long-lived administrator credential.** There is no MFA-protected role for the operator yet.
+- **The production deployment gate is not enforced by GitHub.** The site repository is private on a free plan, where there are no environment reviewers or branch restrictions, so the gate is a condition in the workflow file.
+- **Terraform is run with long-lived administrator access keys.** MFA is enabled on the operator's IAM user, but the keys remain. There is no MFA-protected role for the operator yet.
+- **A rollback of production has not been tested.** The rollback workflow was run against development only.
 - **One AWS account and one region** for all environments. No cross-region copy of state.
 - **Custom domains must be in Route 53** in the same account.
 - **No uptime alerting and no access logs.**
