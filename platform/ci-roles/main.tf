@@ -1,5 +1,6 @@
 # Account-level roles used by this repository's own GitHub Actions workflows.
-# NOT YET APPLIED. See BRANDON_ACTION_CHECKLIST.md before running apply.
+# NOT YET APPLIED. Read ADR-018 in docs/DECISIONS.md and "Change infrastructure" in
+# docs/OPERATIONS_RUNBOOK.md before running apply.
 
 module "terraform_plan_role" {
   source = "../../modules/github-terraform-plan-role"

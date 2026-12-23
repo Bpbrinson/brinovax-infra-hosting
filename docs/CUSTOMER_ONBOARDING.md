@@ -141,7 +141,7 @@ Both must report zero failures. The isolation script checks dev against prod for
 
 ### Step 11. Record it
 
-Add the customer to the cost log in [COST_MANAGEMENT.md](COST_MANAGEMENT.md), commit the configuration, and note the date in [PROGRESS.md](PROGRESS.md).
+Add the customer to the cost log in [COST_MANAGEMENT.md](COST_MANAGEMENT.md), and commit the configuration.
 
 ## What is not automated
 

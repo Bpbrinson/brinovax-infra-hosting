@@ -28,7 +28,7 @@ What each identity can do. "Own" means the bucket and distribution of the same e
 | `brinovax-<customer>-dev-deploy` | OIDC, subject `...:environment:dev` | `s3:ListBucket`, `GetObject`, `PutObject`, `DeleteObject` on the dev bucket; `cloudfront:CreateInvalidation`, `GetInvalidation` on the dev distribution | Anything on prod; anything on the state bucket; bucket policy changes; IAM; DNS; any other service | Policy simulation: 52 checks passed |
 | `brinovax-<customer>-prod-deploy` | OIDC, subject `...:environment:prod` | The same actions on the prod bucket and distribution | Anything on dev, state, IAM, DNS | Same |
 | `brinovax-terraform-plan` (**not created yet**) | OIDC, subject `...:environment:terraform-plan` in the infra repository | Read Terraform state; write and delete `*.tflock` objects only; read the configuration of `brinovax-*` buckets, CloudFront, ACM, Route 53 and `brinovax-*` roles | Change any resource; read website objects; write state | Policy content asserted offline. Never exercised against AWS. |
-| Operator (IAM user, `Admin` group) | Long-lived access keys, **no MFA** | Everything in the account | Nothing is denied | Observed 2026-12-06. This is the largest open risk; see section 5. |
+| Operator (IAM user, `Admin` group) | Long-lived access keys. MFA is enabled on the user (confirmed by the maintainer, 2026-12-23) | Everything in the account | Nothing is denied | Still the largest open risk, because the access keys are long-lived; see section 5. |
 | Infrastructure CI (`terraform-ci.yml`) | None | Read the repository | Reach AWS at all | Workflow has no `id-token` permission and no credential step |
 
 ## 3. Environment isolation
@@ -64,11 +64,11 @@ The limit: a simulation evaluates policies. It is strong evidence, but it is not
 
 [tests/aws-readonly-checks.sh](../tests/aws-readonly-checks.sh) sends an anonymous HTTPS request to each bucket's regional endpoint and expects 403. Passed for dev and prod.
 
-### Not done: live negative test (needs your approval)
+### Done: live negative test
 
-The acceptance criterion in [MVP.md](MVP.md) is a failing attempt with real credentials. That requires a workflow run that assumes the dev role and tries to write to prod. It was not run, because it needs a workflow on GitHub and an attempted write against production, both outside what this work was allowed to do.
+A simulation is not an attempt with real credentials, so the isolation was also tested live. `.github/workflows/isolation-test.yml` in the site repository is started by hand. It assumes the **dev** role, proves the credentials work by listing the dev bucket, then tries `aws s3 cp` of a small text file to the **prod** bucket and `aws cloudfront create-invalidation` on the **prod** distribution. It passes only if both return `AccessDenied`.
 
-The test is ready: `.github/workflows/isolation-test.yml` in the site repository, started by hand. It assumes the **dev** role, proves the credentials work by listing the dev bucket, then tries `aws s3 cp` of a small text file to the **prod** bucket and `aws cloudfront create-invalidation` on the **prod** distribution. It passes only if both return `AccessDenied`. If the control works, nothing is written. If it fails, one harmless text file lands in prod and you have found a real problem. Running it is task P1-2 in [BRANDON_ACTION_CHECKLIST.md](../BRANDON_ACTION_CHECKLIST.md).
+Result on 2026-12-22: passed. Both requests were refused with `AccessDenied`, and nothing was written to the prod bucket. The record is in [TEST_RESULTS.md](TEST_RESULTS.md), section 6.
 
 ## 5. Open risks
 
@@ -76,7 +76,7 @@ Ordered by how much they matter.
 
 | Risk | Why it matters | What closes it |
 |---|---|---|
-| Operator IAM user with admin rights, long-lived keys and no MFA (root was secured on 2026-12-06: MFA on, no access keys) | One leaked key is full control of the account, including every bucket, the state and DNS. Every other control in this document sits below this one. | Checklist P0-1 |
+| Operator IAM user with admin rights and long-lived access keys. MFA was enabled on the user on 2026-12-23, which protects console sign-in; it does not by itself restrict the access keys. (Root was secured on 2026-12-06: MFA on, no access keys.) | A leaked access key is broad control of the account, including every bucket, the state and DNS. Every other control in this document sits below this one. | Replacing the long-lived keys with MFA-protected temporary credentials |
 | No enforced production gate | On a free private repository there are no environment reviewers and no branch policy. A workflow on any branch that names `environment: prod` receives the prod role. The current gate is the `if:` condition in the workflow file, which is editable by anyone with write access. With one maintainer the practical exposure is small, but it is not the boundary ADR-009 describes. | Checklist P1-1 |
 | No access logging and no CloudTrail review | If something were misused, there may be no record to investigate. CloudTrail was not audited. | Checklist P3-2 |
 | No Terraform-managed alerting | An outage or an error spike would be noticed by a visitor first. | Checklist P3-2 |

@@ -1,8 +1,8 @@
 # Portfolio Case Study: BrinovaX Hosting Platform
 
-Source text for the portfolio website, LinkedIn and a résumé. Everything here is checked against the repository as of 2026-12-06.
+Source text for the portfolio website, LinkedIn and a résumé. First checked against the repository on 2026-12-06. Statuses updated on 2026-12-23 from [TEST_RESULTS.md](TEST_RESULTS.md).
 
-**Before publishing, read the "Accuracy notes" at the end.** Some statements only become true after the pending Terraform changes are applied and the new workflows have run. They are marked.
+**Before publishing, read the "Accuracy notes" at the end.** They record what each marked statement rests on, and what has not been tested.
 
 Nothing below contains an account ID, bucket name, distribution ID or hosted zone ID. Keep it that way when editing.
 
@@ -35,20 +35,20 @@ All of it is Terraform. One module defines a complete environment, so developmen
 
 #### Deployments without stored credentials
 
-The pipeline does not hold AWS access keys. GitHub Actions requests a short-lived OpenID Connect token for each job, and AWS exchanges it for temporary credentials only if the token's subject matches the role's trust policy exactly. Each role can write to one bucket and invalidate one distribution. The development role has no permission on production resources. I checked that with the IAM policy simulator instead of trusting my reading of the policy.
+The pipeline does not hold AWS access keys. GitHub Actions requests a short-lived OpenID Connect token for each job, and AWS exchanges it for temporary credentials only if the token's subject matches the role's trust policy exactly. Each role can write to one bucket and invalidate one distribution. The development role has no permission on production resources. I checked that with the IAM policy simulator instead of trusting my reading of the policy, and then with a live test using real credentials, in which both attempts against production were refused. *(See accuracy note 5.)*
 
 The site is built once. The pipeline deploys that build to development, runs a smoke test against the live URL, and only then can the same build be promoted to production. *(See accuracy note 1.)*
 
 #### Problems I ran into
 
 - **A broken layout in production.** After one release the live site rendered with the wrong styles. The new HTML was being combined with an old stylesheet from the browser's cache. Invalidating CloudFront does not reach a visitor's browser. I fixed it by versioning asset URLs and serving pages with `Cache-Control: no-cache`, and added a post-deployment check so the pipeline verifies what is live.
-- **Refactoring without downtime.** Moving both environments onto a shared module would normally make Terraform destroy and recreate everything, including buckets I had protected from deletion. I used `moved` blocks so Terraform changed the addresses in state and left the resources alone. The plan showed 14 moves and nothing destroyed. *(See accuracy note 2.)*
+- **Refactoring without recreating anything.** Moving both environments onto a shared module would normally make Terraform destroy and recreate everything, including buckets I had protected from deletion. I used `moved` blocks so Terraform changed the addresses in state and left the resources alone. The plans showed 14 moves in each environment and nothing destroyed, and the follow-up plans after applying report no changes. *(See accuracy note 2.)*
 - **A missing page returned "403 Forbidden".** A private bucket will not confirm whether a file exists unless the caller may list it, so CloudFront received 403 instead of 404. I mapped those responses to a proper error page instead of giving CloudFront more permissions. *(See accuracy note 2.)*
 - **A gate that was not really a gate.** While auditing my own work I found that the production deployment was protected only by a condition in the workflow file. On a free private repository GitHub does not offer environment approvals or branch restrictions, and the role's trust policy cannot see which branch a job came from. I documented it as an open risk with the options for closing it, instead of describing the pipeline as protected.
 
 #### How it is tested
 
-- 36 automated Terraform tests check the bucket policy, the IAM policies and the module wiring. They run without AWS credentials, so they run on every pull request.
+- 36 automated Terraform tests check the bucket policy, the IAM policies and the module wiring. They run without AWS credentials, so they run in CI on pull requests that change the Terraform. *(See accuracy note 3.)*
 - TFLint and Trivy scan the code.
 - Read-only scripts check the live resources: 35 configuration checks and 52 IAM policy simulations.
 - A smoke test checks the live site after each deployment.
@@ -103,9 +103,13 @@ Wording to avoid, because it would not be accurate today: "customers", "producti
 
 ## Accuracy notes
 
-1. **Build once, smoke test, promote.** The new pipeline is written and checked locally but has not run on GitHub. Until checklist task P0-6 is done, the live pipeline is the simpler one (upload and invalidate). Publish this paragraph only after the new pipeline has deployed successfully.
-2. **Refactor, error page, security headers.** These are in code and planned (the plan output is real), but not applied. After checklist task P0-4, change "The plan showed" to "The change applied with" if that is what happened, and confirm the smoke test reports 9 of 9.
-3. **CI on every pull request.** True as of 2026-12-06: the workflow ran on pull request #1 and all 12 jobs passed.
-4. **Numbers.** 36 tests, 35 checks and 52 simulations are from 2026-12-06. Rerun and update them if the code changes.
-5. **The public repository link.** The infrastructure repository is public as of 2026-12-06, so linking to it is fine. The site repository is private. No license has been chosen (P2-2).
-6. **Honesty about scale.** One site is hosted: your own. A second configuration was generated and validated offline only.
+Each note says what the statement rests on. The record is [TEST_RESULTS.md](TEST_RESULTS.md), section 6.
+
+1. **Build once, smoke test, promote.** The pipeline has run on GitHub. A push to `main` deployed development and passed the smoke test on 2026-12-08 and 2026-12-22. A manual run promoted the same build to production on 2026-12-08 and again on 2026-12-23; all three jobs succeeded each time.
+2. **Refactor, error page, security headers.** Applied by hand between 2026-12-06 and 2026-12-08. The plans showed 14 moves in each environment and nothing destroyed, and the follow-up plans report no changes. The smoke test reported 9 of 9 on both sites on 2026-12-08 and 2026-12-22.
+3. **CI on pull requests.** Terraform CI runs on pull requests and pushes to `main` that change Terraform files. It passed on pull requests on 2026-12-06 and 2026-12-22, and on `main` on 2026-12-08 and 2026-12-22.
+4. **Numbers.** 36 tests is the current count. The 35 checks and 52 simulations were last run on 2026-12-08. Rerun and update them if the code changes.
+5. **Isolation and rollback.** The live isolation test passed on 2026-12-22: the development role was refused on production with real credentials. Rollback was tested on development only, on 2026-12-22.
+6. **The public repository link.** The infrastructure repository is public as of 2026-12-06, so linking to it is fine. The site repository is private. No license has been chosen.
+7. **Honesty about scale.** One site is hosted: your own. A second configuration was generated and validated offline only.
+8. **Not tested.** A rollback of production, a restore from the disaster recovery document, receipt of a budget alert email, and the read-only plan role and drift workflow (the role has not been created). Do not claim any of these.

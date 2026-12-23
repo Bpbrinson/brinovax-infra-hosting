@@ -63,7 +63,7 @@ The original design (ADR-007) included a Terraform provisioning role that could 
 
 ### Human access (live, and a known weakness)
 
-The operator uses an IAM user with administrator rights and long-lived access keys, without MFA. This is the largest open risk in the system. See [SECURITY.md](SECURITY.md).
+The operator uses an IAM user with administrator rights and long-lived access keys. MFA is enabled on the user, but the keys remain long-lived. This is the largest open risk in the system. See [SECURITY.md](SECURITY.md).
 
 ## 4. Environment separation (live)
 
@@ -160,5 +160,3 @@ The live workflow syncs the repository folder to the bucket and invalidates the 
 - [../README.md](../README.md) — overview
 - [DECISIONS.md](DECISIONS.md) — architectural decision records
 - [SECURITY.md](SECURITY.md) — controls, permission matrix and risks
-- [MVP.md](MVP.md) — acceptance criteria and their status
-- [PROGRESS.md](PROGRESS.md) — phase tracking

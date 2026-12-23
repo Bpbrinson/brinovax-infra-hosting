@@ -4,7 +4,7 @@ Terraform and GitHub Actions for hosting static websites on AWS: a private S3 bu
 
 It currently hosts one site, the maintainer's own portfolio, in two environments. It is built so that a second site is a generated configuration, not a rewrite. It has not hosted a paying customer.
 
-> **Status, 2026-12-06.** The live site runs on this code. A set of hardening changes (security headers, error pages, version expiry, a module refactor, CI) is written and tested offline but **not yet applied or pushed**. [docs/COMPLETION_REPORT.md](docs/COMPLETION_REPORT.md) separates what is verified from what is only implemented.
+> **Status, 2026-12-23.** Both environments run on this code. The hardening changes (security headers, error pages, version expiry, a module refactor, CI) were applied between 2026-12-06 and 2026-12-08, and the workflows have run on GitHub. [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md) records what was tested and what was not.
 
 ## 1. The problem
 
@@ -155,7 +155,7 @@ manual run   ─► roll back: rebuild a chosen commit ─► deploy ─► smok
 
 Assets are uploaded before pages so a page never references a file that is not there yet. Pages are served `no-cache`. The pipeline waits for the CloudFront invalidation, then checks the live site, including that it reports the expected commit.
 
-These workflows have been written and checked locally. They have not yet run on GitHub in this form.
+The deploy, rollback, and isolation-test workflows have run on GitHub. The results are in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md), section 6.
 
 ## 10. Security architecture
 
@@ -240,8 +240,6 @@ In rough priority order: enforce the production gate; move the operator to MFA-p
 | [docs/DISASTER_RECOVERY.md](docs/DISASTER_RECOVERY.md) | Recovery procedures |
 | [docs/COST_MANAGEMENT.md](docs/COST_MANAGEMENT.md) | Cost model and controls |
 | [docs/CUSTOMER_ONBOARDING.md](docs/CUSTOMER_ONBOARDING.md) | Adding and removing a site |
-| [docs/REPOSITORY_AUDIT.md](docs/REPOSITORY_AUDIT.md) | Audit findings |
-| [docs/COMPLETION_REPORT.md](docs/COMPLETION_REPORT.md) | Status by acceptance criterion |
 | [docs/PORTFOLIO_CASE_STUDY.md](docs/PORTFOLIO_CASE_STUDY.md) | Project write-up |
 
 ## License

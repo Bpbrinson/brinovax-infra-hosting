@@ -180,4 +180,4 @@ Stop. Do not apply. Typical causes: a resource was renamed in code without a `mo
 
 ## 4. After an incident
 
-Write down, in the Lessons Learned table of [PROGRESS.md](PROGRESS.md): what happened, how it was noticed, what fixed it, and what would have caught it sooner. If a check could have caught it, add the check to a test script.
+Write down, in the pull request that fixes it: what happened, how it was noticed, what fixed it, and what would have caught it sooner. If a check could have caught it, add the check to a test script.

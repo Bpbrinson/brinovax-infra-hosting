@@ -20,7 +20,7 @@ Every restore below changes live data or state. Each is the operator's decision.
 What is **not** protected:
 
 - **Everything is in one AWS account and the buckets are in one region (`us-east-1`).** There is no cross-region or cross-account copy of the site files or the state.
-- **An administrator identity can delete anything**, including buckets with all their versions. Versioning does not protect against deleting the bucket's versions deliberately. The operator account currently has no MFA; see [SECURITY.md](SECURITY.md).
+- **An administrator identity can delete anything**, including buckets with all their versions. Versioning does not protect against deleting the bucket's versions deliberately. The operator's IAM user has MFA enabled but still holds long-lived administrator access keys; see [SECURITY.md](SECURITY.md).
 - **The contact form backend and other legacy resources** are outside this repository.
 
 Because the website is fully reproducible from Git, the site buckets are a deployment target more than a source of truth. The state bucket is the asset that would hurt most to lose.
