@@ -1,6 +1,6 @@
 # BrinovaX Hosting — Architecture
 
-> Last updated: 2026-12-06. This document describes what is built. Each section says whether a part is **live** (running in AWS), **in code** (written and tested offline, not yet applied or pushed), or **planned**. Evidence is in [TEST_RESULTS.md](TEST_RESULTS.md).
+> Last updated: 2026-12-23. This document describes what is built. Each section says whether a part is **live** (running in AWS), **in code** (written and tested offline, not yet applied), or **planned**. Evidence is in [TEST_RESULTS.md](TEST_RESULTS.md).
 
 ## 1. Purpose
 
@@ -37,10 +37,10 @@ Private S3 bucket        Block Public Access on; policy allows only this distrib
 
 ### Behaviours worth knowing
 
-- **Missing pages.** CloudFront has `s3:GetObject` but not `s3:ListBucket`, so S3 answers 403 for a key that does not exist. **Live today:** visitors get that 403. **In code:** CloudFront maps origin 403 and 404 to `/error.html` with status 404.
-- **Security headers.** **In code:** the AWS managed `SecurityHeadersPolicy` adds HSTS and related headers. Not live yet.
+- **Missing pages.** CloudFront has `s3:GetObject` but not `s3:ListBucket`, so S3 answers 403 for a key that does not exist. CloudFront maps origin 403 and 404 to `/error.html` with status 404.
+- **Security headers.** The AWS managed `SecurityHeadersPolicy` adds HSTS and related headers.
 - **Caching.** The managed `CachingOptimized` policy. The deploy pipeline sets `Cache-Control: no-cache` on pages and a five-minute lifetime on assets, and invalidates the distribution on every deployment.
-- **Protocols.** TLS 1.2 minimum, IPv6 on, HTTP/2 live, HTTP/3 in code.
+- **Protocols.** TLS 1.2 minimum, IPv6 on, HTTP/2 and HTTP/3.
 
 ## 3. Identity and access
 
@@ -75,7 +75,7 @@ The operator uses an IAM user with administrator rights and long-lived access ke
 | Deploy role | Trusts the `dev` environment | Trusts the `prod` environment |
 | Terraform state | `customers/brandon_portfolio/dev/terraform.tfstate` | `customers/brandon_portfolio/prod/terraform.tfstate` |
 
-**In code:** each root refuses variables meant for the other environment, and both roots call the same wrapper module, so the two can differ only in input values.
+Each root refuses variables meant for the other environment, and both roots call the same wrapper module, so the two can differ only in input values.
 
 Shared between them: the AWS account, the state bucket, the hosted zone and the OIDC provider.
 
@@ -103,7 +103,7 @@ modules/
 ├── cloudfront/                    Distribution, OAC, certificate, DNS
 ├── github-deploy-role/            Deployment role
 ├── github-terraform-plan-role/    Read-only CI role (in code)
-└── static-site-hosting/           Wrapper: one complete environment (in code)
+└── static-site-hosting/           Wrapper: one complete environment
 customers/<customer>/{dev,prod}/   One root configuration per customer per environment
 platform/ci-roles/                 Root for account-level CI roles (in code, not applied)
 templates/customer-environment/    Source for the generator
@@ -116,11 +116,11 @@ The live roots call the wrapper module. They were migrated from calling the thre
 - One S3 bucket, created by `bootstrap/`, holding one object per root.
 - Versioning, default encryption, Block Public Access, an HTTPS-only policy and `prevent_destroy`.
 - Locking with the S3 native lock file (`use_lockfile = true`). No DynamoDB table.
-- **In code:** a lifecycle rule that expires old state versions after 90 days while always keeping the 10 newest.
+- A lifecycle rule that expires old state versions after 90 days while always keeping the 10 newest.
 
 ## 8. CI/CD
 
-### Infrastructure (in code; not yet pushed)
+### Infrastructure
 
 ```text
 pull request ─► Terraform CI: fmt, validate, test, TFLint, Trivy      (no AWS access)
@@ -128,7 +128,9 @@ manual run on main      ─► read-only plan per environment             (needs
 apply ─► the operator, by hand
 ```
 
-### Website (live in a simpler form; the version below is in code)
+Terraform CI runs on pull requests and pushes to `main` that change Terraform files. The plan workflow is inactive until its role is created.
+
+### Website
 
 ```text
 push to main ─► build and link check ─► artifact
@@ -137,12 +139,10 @@ manual run from main ─► the same, then promote the same artifact to prod ─
 manual run ─► roll back: rebuild a chosen commit, deploy, smoke test
 ```
 
-The live workflow syncs the repository folder to the bucket and invalidates the cache, without a build step, artifact promotion or smoke test.
-
 ## 9. Observability and cost
 
-- **Live:** AWS Budgets with email alerts; CloudFront's default metrics.
-- **In code:** a smoke test at the end of every deployment.
+- **Live:** AWS Budgets with email alerts, set up by hand in the console and not managed by Terraform; CloudFront's default metrics.
+- **Live:** a smoke test at the end of every deployment.
 - **Not built:** uptime alerting, access logs. Options are in [OPERATIONS_RUNBOOK.md](OPERATIONS_RUNBOOK.md); costs in [COST_MANAGEMENT.md](COST_MANAGEMENT.md).
 
 ## 10. Future evolution

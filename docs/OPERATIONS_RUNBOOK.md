@@ -82,7 +82,7 @@ Run both after any change to a bucket policy, a distribution or a role.
 ### What exists today
 
 - **Deployment smoke test.** Every deployment checks the live site and fails the run if it is wrong. GitHub emails the failure.
-- **AWS Budgets.** Two budgets with email alerts; see [COST_MANAGEMENT.md](COST_MANAGEMENT.md).
+- **AWS Budgets.** Two budgets with email alerts, set up by hand in the console and not managed by Terraform; see [COST_MANAGEMENT.md](COST_MANAGEMENT.md).
 - **CloudFront default metrics** (requests, bytes, 4xx and 5xx rates) in the CloudFront console under Monitoring, at no charge.
 - The account also has four CloudWatch alarms that were not created by this repository and were not inspected.
 

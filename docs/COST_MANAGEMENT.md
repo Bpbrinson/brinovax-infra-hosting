@@ -88,7 +88,7 @@ AWS also offers flat-rate CloudFront pricing plans. They were not evaluated here
 
 - **Hosted zones left behind.** Each is $0.50 a month whether used or not. The account has three.
 - **Old resources nobody owns.** The account contains buckets, distributions and certificates from earlier work. Unused distributions cost nothing idle, but unused zones and stored data do (checklist P3-3).
-- **Unbounded versioning.** Fixed in code; takes effect on apply.
+- **Unbounded versioning.** Fixed: lifecycle rules now expire old versions.
 - **Access logs without a lifecycle rule.** If logging is ever turned on, expire the logs.
 - **Per-file invalidations in a loop.** Each path counts. Keep the single `/*`.
 - **Cost Explorer API calls.** The console is free; the API is billed per request.

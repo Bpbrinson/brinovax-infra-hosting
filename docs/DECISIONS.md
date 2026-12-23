@@ -205,10 +205,10 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
 
 ## ADR-018: CI validates and plans; a person applies
 
-- **Status:** Accepted (2026-12-06). Supersedes the "Terraform provisioning role" part of ADR-007. CI is in code and not yet pushed; the plan role is not created.
+- **Status:** Accepted (2026-12-06). Supersedes the "Terraform provisioning role" part of ADR-007. CI has run on GitHub since 2026-12-06; the plan role is not created.
 - **Context:** The repository had no CI. ADR-007 imagined a CI role that could apply infrastructure. Such a role needs broad write access, including IAM, and on a repository without enforceable branch protection that is a large standing risk.
 - **Decision:**
-  - `terraform-ci.yml` runs format, validate, tests, TFLint and Trivy on every pull request with no AWS access at all.
+  - `terraform-ci.yml` runs format, validate, tests, TFLint and Trivy on pull requests and pushes to `main` that change Terraform files, with no AWS access at all.
   - `terraform-plan.yml` runs read-only plans from `main` only, by hand (the weekly drift schedule was removed on 2026-12-22 until the plan role is created), using a role that cannot change anything. It publishes resource addresses, never the plan itself.
   - `terraform apply` is run by the operator from a workstation.
 - **Alternatives considered:**
@@ -221,7 +221,7 @@ Status values: **Accepted**, **Proposed**, **Superseded**, **Deprecated**.
 
 ## ADR-019: Build once and promote; roll back by rebuilding a commit
 
-- **Status:** Accepted (2026-12-06). In code in the site repository; not yet pushed.
+- **Status:** Accepted (2026-12-06). Live in the site repository since 2026-12-08.
 - **Context:** The site workflow uploaded the repository folder separately to dev and to prod, with no validation and no check afterwards. A release mixed new HTML with a cached old stylesheet in visitors' browsers.
 - **Decision:** A build step produces one artifact containing only site files and a `build-info.json` with the commit. Dev receives it and is smoke tested. A manual run promotes the same artifact to prod. Assets upload before pages; pages are sent `no-cache`; the pipeline waits for the invalidation and then verifies the live site reports the expected commit. Rollback is a separate manual workflow that rebuilds a chosen commit and deploys it the same way.
 - **Alternatives considered:**
