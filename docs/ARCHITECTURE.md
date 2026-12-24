@@ -6,7 +6,7 @@
 
 BrinovaX Hosting is an AWS platform for hosting static websites: sites that can be delivered as files. Infrastructure is defined in Terraform. Website deployments run in GitHub Actions.
 
-It hosts one site today, in a development and a production environment. Dynamic workloads (server-side code, databases) are out of scope.
+It hosts two sites today, each in a development and a production environment. Dynamic workloads (server-side code, databases) are out of scope.
 
 ## 2. Request flow (live)
 
@@ -85,7 +85,7 @@ Promotion to production: the site workflow deploys to dev on every push to `main
 
 Each customer gets dedicated resources per environment: bucket, distribution, certificate, role and state file. Resource names carry the customer name. A deploy role names only its own bucket and distribution, so one customer's pipeline has no permission on another's resources.
 
-This has been exercised for one customer. A generated second customer was validated offline and then removed; no second customer has been provisioned in AWS.
+This has been exercised twice: for the portfolio site, and on 2026-12-24 for a second site that was moved from older hosting. The second site belongs to another owner and is managed by the maintainer.
 
 ## 6. Domains, DNS and TLS
 
