@@ -16,7 +16,7 @@ Secure static website hosting on AWS, built with Terraform and GitHub Actions.
 | **Technologies** | Terraform, Amazon S3, CloudFront, ACM, Route 53, IAM, GitHub Actions with OIDC, Bash |
 | **Security** | No public bucket access, a bucket policy limited to one distribution, HTTPS only, managed security headers, no AWS keys stored in GitHub, and one deploy role per environment limited to one bucket and one distribution |
 | **Automation** | Website: build once, deploy to development, smoke test, then promote the same build to production. Terraform: checked in CI when infrastructure files change, then planned and applied by hand. |
-| **Deployed and tested** | One site, the maintainer's own portfolio, is live in development and production. 36 Terraform tests, 35 live configuration checks, 52 IAM policy simulations, and a live test in which the development role was refused on production. Rollback was tested on development only. |
+| **Deployed and tested** | Two sites are live in development and production: the maintainer's own portfolio, and a second site that belongs to another owner and is managed and updated by the maintainer. 36 Terraform tests, 35 live configuration checks, 52 IAM policy simulations, and a live test in which the development role was refused on production. Rollback was tested on development only. |
 
 It has not hosted a paying customer. A second site's configuration was generated and validated offline, but no second site has been deployed. What was tested, and what was not, is in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md). Open risks are in [docs/SECURITY.md](docs/SECURITY.md).
 
@@ -241,7 +241,7 @@ Recorded as ADRs in [docs/DECISIONS.md](docs/DECISIONS.md). The ones that shape 
 - **One AWS account and one region** for all environments. No cross-region copy of state.
 - **Custom domains must be in Route 53** in the same account.
 - **No uptime alerting and no access logs.**
-- **Two sites have been onboarded, both the maintainer's own.** The second was a migration from older hosting on 2026-12-24. The procedure has not been used for a site owned by someone else.
+- **Two sites have been onboarded.** The first is the maintainer's own. The second belongs to another owner, is managed by the maintainer, and was moved from older hosting in the same AWS account on 2026-12-24. The procedure has not been used for a site whose domain or DNS is outside this account.
 - **Static content only**, and only the root path gets an automatic `index.html`.
 
 ## 17. Planned improvements

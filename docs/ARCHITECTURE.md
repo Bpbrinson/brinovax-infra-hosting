@@ -85,7 +85,7 @@ Promotion to production: the site workflow deploys to dev on every push to `main
 
 Each customer gets dedicated resources per environment: bucket, distribution, certificate, role and state file. Resource names carry the customer name. A deploy role names only its own bucket and distribution, so one customer's pipeline has no permission on another's resources.
 
-This has been exercised twice: for the portfolio site, and on 2026-12-24 for a second site that was moved from older hosting. Both belong to the maintainer.
+This has been exercised twice: for the portfolio site, and on 2026-12-24 for a second site that was moved from older hosting. The second site belongs to another owner and is managed by the maintainer.
 
 ## 6. Domains, DNS and TLS
 

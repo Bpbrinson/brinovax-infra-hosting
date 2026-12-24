@@ -176,7 +176,7 @@ The sections above record the state before anything was applied. These were run 
 
 ### Second site onboarded by migration (2026-12-24)
 
-A second site, `kyzzlekickz.com`, was moved onto the platform from older hosting in the same AWS account, following [CUSTOMER_ONBOARDING.md](CUSTOMER_ONBOARDING.md) and [SITE_ONBOARDING_CHECKLIST.md](SITE_ONBOARDING_CHECKLIST.md). The site was briefly unavailable during the cutover, as planned. Its repository is private, so the run links open only for the maintainer.
+A second site, `kyzzlekickz.com`, was moved onto the platform from older hosting in the same AWS account. It belongs to another owner and is managed by the maintainer. The move followed [CUSTOMER_ONBOARDING.md](CUSTOMER_ONBOARDING.md) and [SITE_ONBOARDING_CHECKLIST.md](SITE_ONBOARDING_CHECKLIST.md). The site was briefly unavailable during the cutover, as planned. Its repository is private, so the run links open only for the maintainer.
 
 | Test | Result |
 |---|---|
