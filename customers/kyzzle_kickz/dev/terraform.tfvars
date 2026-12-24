@@ -16,4 +16,4 @@ github_oidc_provider_arn = "arn:aws:iam::724843234768:oidc-provider/token.action
 # The sub claim GitHub sends for a job that uses the "dev" environment in the
 # website repository. Print the real value from a workflow run before relying
 # on it; see docs/CUSTOMER_ONBOARDING.md.
-github_oidc_subject = "repo:example-org/example-site:environment:dev"
+github_oidc_subject = "repo:Bpbrinson/Kyzzle-Kickz-Site:environment:dev"
