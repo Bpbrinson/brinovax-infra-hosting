@@ -241,7 +241,7 @@ Recorded as ADRs in [docs/DECISIONS.md](docs/DECISIONS.md). The ones that shape 
 - **One AWS account and one region** for all environments. No cross-region copy of state.
 - **Custom domains must be in Route 53** in the same account.
 - **No uptime alerting and no access logs.**
-- **Only one site has been onboarded.** The generator is tested; a full second onboarding is not.
+- **Two sites have been onboarded, both the maintainer's own.** The second was a migration from older hosting on 2026-12-24. The procedure has not been used for a site owned by someone else.
 - **Static content only**, and only the root path gets an automatic `index.html`.
 
 ## 17. Planned improvements
@@ -260,6 +260,7 @@ In rough priority order: enforce the production gate; move the operator to MFA-p
 | [docs/DISASTER_RECOVERY.md](docs/DISASTER_RECOVERY.md) | Recovery procedures |
 | [docs/COST_MANAGEMENT.md](docs/COST_MANAGEMENT.md) | Cost model and controls |
 | [docs/CUSTOMER_ONBOARDING.md](docs/CUSTOMER_ONBOARDING.md) | Adding and removing a site |
+| [docs/SITE_ONBOARDING_CHECKLIST.md](docs/SITE_ONBOARDING_CHECKLIST.md) | Tick-list for adding or migrating a site |
 | [docs/PORTFOLIO_CASE_STUDY.md](docs/PORTFOLIO_CASE_STUDY.md) | Project write-up |
 
 ## License

@@ -174,6 +174,28 @@ The sections above record the state before anything was applied. These were run 
 | `moved` blocks removed | 2026-12-21 | Dev and prod plans report `No changes.`; offline suite 17 of 17 |
 | Terraform CI on GitHub | 2026-12-06 onward | Passed on pull requests #1 and #3 and on `main` |
 
+### Second site onboarded by migration (2026-12-24)
+
+A second site, `kyzzlekickz.com`, was moved onto the platform from older hosting in the same AWS account, following [CUSTOMER_ONBOARDING.md](CUSTOMER_ONBOARDING.md) and [SITE_ONBOARDING_CHECKLIST.md](SITE_ONBOARDING_CHECKLIST.md). The site was briefly unavailable during the cutover, as planned. Its repository is private, so the run links open only for the maintainer.
+
+| Test | Result |
+|---|---|
+| Generator output, offline suite | 21 passed, 0 failed |
+| Terraform CI with the two new folders | Passed (14 jobs) |
+| Terraform apply, dev and prod (by the maintainer) | 17 resources added in each, none changed or destroyed. Follow-up plans report `No changes.` |
+| Deploy pipeline, push to `main` (dev only) | Build, deploy and smoke test succeeded; promote job skipped as designed. [Run](https://github.com/Bpbrinson/Kyzzle-Kickz-Site/actions/runs/51597161821) |
+| Deploy pipeline, manual run (dev, then promote to prod) | All three jobs succeeded; dev and prod served the same commit. [Run](https://github.com/Bpbrinson/Kyzzle-Kickz-Site/actions/runs/51602455337) |
+| Deployed files compared with the repository | `index.html`, `index.jsx` and `error.html` byte-identical on prod |
+| `tests/smoke-test.sh`, prod | 7 passed, 0 failed |
+| `tests/aws-readonly-checks.sh` | 35 passed, 0 failed |
+| `tests/iam-isolation-checks.sh` | 52 passed, 0 failed |
+| Live isolation test (dev role against prod) | Passed; no `isolation-test.txt` on prod afterwards. [Run](https://github.com/Bpbrinson/Kyzzle-Kickz-Site/actions/runs/51603496230) |
+| Browser check at four widths, dev and prod | No script errors and no sideways scroll; same layout as before the move |
+
+What this run changed in the tooling: the site's build script also copies a `.jsx` file and an `images/` folder, and its link check now handles file names that contain spaces. These changes live in that site's repository only.
+
+Not tested for this site: the rollback workflow, and delivery of its contact form, which is a separate service that was not moved. The older hosting has not been removed yet.
+
 Still not tested after this: a rollback of **prod** (only dev was rolled back), any restore from the disaster recovery document, receipt of a budget alert email, and the plan role and drift workflow (the role has not been created).
 
 ## 7. Not tested before deployment
@@ -190,4 +212,4 @@ This table is the record as of 2026-12-06, before deployment. Section 6 lists wh
 | State lock with two concurrent runs | Needs an apply held at its prompt | P1-4 |
 | Restoring an object or state file from an S3 version | A restore changes live data | [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) |
 | Budget alert delivery | Needs your mailbox | P1-5 |
-| A second real customer end to end | Would create paid resources and DNS records | [CUSTOMER_ONBOARDING.md](CUSTOMER_ONBOARDING.md) |
+| A second real customer end to end | Would create paid resources and DNS records. A second site was onboarded on 2026-12-24; see section 6. | [CUSTOMER_ONBOARDING.md](CUSTOMER_ONBOARDING.md) |
