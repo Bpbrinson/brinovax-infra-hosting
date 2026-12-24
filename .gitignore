@@ -16,6 +16,8 @@ crash.*.log
 !bootstrap/terraform.tfvars
 !customers/brandon_portfolio/dev/terraform.tfvars
 !customers/brandon_portfolio/prod/terraform.tfvars
+!customers/kyzzle_kickz/dev/terraform.tfvars
+!customers/kyzzle_kickz/prod/terraform.tfvars
 
 # Local credentials and environment files
 .env

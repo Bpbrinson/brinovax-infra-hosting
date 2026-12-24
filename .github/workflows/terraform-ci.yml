@@ -66,6 +66,8 @@ jobs:
           - platform/ci-roles
           - customers/brandon_portfolio/dev
           - customers/brandon_portfolio/prod
+          - customers/kyzzle_kickz/dev
+          - customers/kyzzle_kickz/prod
           - modules/s3-static-site
           - modules/cloudfront
           - modules/github-deploy-role
