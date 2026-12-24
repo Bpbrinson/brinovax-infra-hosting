@@ -191,10 +191,11 @@ A second site, `kyzzlekickz.com`, was moved onto the platform from older hosting
 | `tests/iam-isolation-checks.sh` | 52 passed, 0 failed |
 | Live isolation test (dev role against prod) | Passed; no `isolation-test.txt` on prod afterwards. [Run](https://github.com/Bpbrinson/Kyzzle-Kickz-Site/actions/runs/51603496230) |
 | Browser check at four widths, dev and prod | No script errors and no sideways scroll; same layout as before the move |
+| Rollback workflow, dev back to the previous commit, then forward again | Both runs passed in about 45 seconds each. Each run's smoke test confirmed dev served the requested commit, and dev ended on the current one. Prod was not touched. [Back](https://github.com/Bpbrinson/Kyzzle-Kickz-Site/actions/runs/51647004742), [forward](https://github.com/Bpbrinson/Kyzzle-Kickz-Site/actions/runs/51648162952) |
 
 What this run changed in the tooling: the site's build script also copies a `.jsx` file and an `images/` folder, and its link check now handles file names that contain spaces. These changes live in that site's repository only.
 
-Not tested for this site: the rollback workflow, and delivery of its contact form, which is a separate service that was not moved. The older hosting has not been removed yet.
+Not tested for this site: a rollback of prod, and delivery of its contact form, which is a separate service that was not moved. The older hosting has not been removed yet.
 
 Still not tested after this: a rollback of **prod** (only dev was rolled back), any restore from the disaster recovery document, receipt of a budget alert email, and the plan role and drift workflow (the role has not been created).
 
