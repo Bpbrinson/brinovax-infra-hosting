@@ -108,7 +108,7 @@ Each note says what the statement rests on. The record is [TEST_RESULTS.md](TEST
 1. **Build once, smoke test, promote.** The pipeline has run on GitHub. A push to `main` deployed development and passed the smoke test on 2026-12-08 and 2026-12-22. A manual run promoted the same build to production on 2026-12-08 and again on 2026-12-23; all three jobs succeeded each time.
 2. **Refactor, error page, security headers.** Applied by hand between 2026-12-06 and 2026-12-08. The plans showed 14 moves in each environment and nothing destroyed, and the follow-up plans report no changes. The smoke test reported 9 of 9 on both sites on 2026-12-08 and 2026-12-22.
 3. **CI on pull requests.** Terraform CI runs on pull requests and pushes to `main` that change Terraform files. It passed on pull requests on 2026-12-06 and 2026-12-22, and on `main` on 2026-12-08 and 2026-12-22.
-4. **Numbers.** 36 tests is the current count. The 35 checks and 52 simulations were last run on 2026-12-08. Rerun and update them if the code changes.
+4. **Numbers.** 54 tests is the current count (2026-12-25). The 35 checks and 52 simulations were last run on 2026-12-08. Rerun and update them if the code changes.
 5. **Isolation and rollback.** The live isolation test passed on 2026-12-22: the development role was refused on production with real credentials. Rollback was tested on development only, on 2026-12-22.
 6. **The public repository link.** The infrastructure repository is public as of 2026-12-06, so linking to it is fine. The site repository is private. No license has been chosen.
 7. **Honesty about scale.** One site is hosted: your own. A second configuration was generated and validated offline only.

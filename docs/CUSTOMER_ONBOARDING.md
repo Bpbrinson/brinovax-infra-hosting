@@ -2,7 +2,7 @@
 
 How to add a second website to the platform, and how to remove one.
 
-**Honest status:** the generator in step 1 has been tested (it produces configurations that validate and pass their tests). Steps 3 onward were done by hand for the portfolio site, and repeated end to end on 2026-12-24 for a second site that was moved here from older hosting. That run is recorded in [TEST_RESULTS.md](TEST_RESULTS.md), and its lessons are in the short tick-list, [SITE_ONBOARDING_CHECKLIST.md](SITE_ONBOARDING_CHECKLIST.md). Use the two documents together, and correct them after each onboarding.
+**Honest status:** the generator in step 1 has been tested (it produces configurations that validate and pass their tests). Steps 3 onward were done by hand for the portfolio site, and repeated end to end for two sites that were moved here from older hosting, on 2026-12-24 and 2026-12-25. Those runs are recorded in [TEST_RESULTS.md](TEST_RESULTS.md), and their lessons are in the short tick-list, [SITE_ONBOARDING_CHECKLIST.md](SITE_ONBOARDING_CHECKLIST.md). Use the two documents together, and correct them after each onboarding.
 
 Steps marked **(approval)** create or change live resources. They are for the operator to run, never for automation.
 
