@@ -44,12 +44,14 @@ module "website_cdn" {
   bucket_regional_domain_name = module.website_storage.bucket_regional_domain_name
 
   # Custom hostname and the Route 53 zone it lives in (both null = no custom domain)
-  domain_name    = var.domain_name
-  hosted_zone_id = var.hosted_zone_id
+  domain_name             = var.domain_name
+  additional_domain_names = var.additional_domain_names
+  hosted_zone_id          = var.hosted_zone_id
 
   price_class             = var.price_class
   enable_security_headers = var.enable_security_headers
   error_document_path     = var.error_document_path
+  error_response_code     = var.error_response_code
 
   tags = local.platform_tags
 }

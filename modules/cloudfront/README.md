@@ -23,7 +23,7 @@ It also looks up two AWS managed policies by name: `Managed-CachingOptimized` an
 - Minimum TLS is `TLSv1.2_2021` when a custom domain is set. The default `*.cloudfront.net` certificate does not allow choosing a minimum version.
 - HTTP/2 and HTTP/3, IPv6 and compression are on.
 - The managed security headers policy adds HSTS, `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` to every response.
-- An origin 403 or 404 becomes `error_document_path` with status 404. The site must contain that page.
+- An origin 403 or 404 becomes `error_document_path` with status `error_response_code` (404 by default). The site must contain that page.
 
 ## Inputs
 
@@ -36,7 +36,9 @@ It also looks up two AWS managed policies by name: `Managed-CachingOptimized` an
 | `price_class` | string | `"PriceClass_100"` | `PriceClass_100`, `PriceClass_200` or `PriceClass_All` |
 | `enable_security_headers` | bool | `true` | Attach the managed security headers policy |
 | `error_document_path` | string | `"/error.html"` | Page returned with 404 for missing content. `null` passes origin errors through |
+| `error_response_code` | number | `404` | Status sent with `error_document_path`. `200` is for a single-page app whose `error_document_path` is `/index.html` |
 | `domain_name` | string | `null` | Custom hostname. `null` uses only the `*.cloudfront.net` name |
+| `additional_domain_names` | list(string) | `[]` | Extra hostnames on the same distribution and certificate, in the same hosted zone as `domain_name` |
 | `hosted_zone_id` | string | `null` | Route 53 zone that holds `domain_name`. Required with `domain_name` |
 | `tags` | map(string) | `{}` | Extra tags |
 

@@ -28,12 +28,14 @@ static-site-hosting
 | `github_oidc_provider_arn` | string | required | ARN of the GitHub OIDC provider in the account |
 | `github_oidc_subject` | string | required | Exact `sub` claim of the one context allowed to deploy this environment |
 | `domain_name` | string | `null` | Custom hostname. `null` uses only the `*.cloudfront.net` name |
+| `additional_domain_names` | list(string) | `[]` | Extra hostnames on the same distribution and certificate, in the same hosted zone as `domain_name` |
 | `hosted_zone_id` | string | `null` | Route 53 zone that holds `domain_name` |
 | `allow_delete_objects` | bool | `true` | Lets the deploy role delete objects, which `aws s3 sync --delete` needs |
 | `noncurrent_version_retention_days` | number | `30` | Days old object versions are kept |
 | `price_class` | string | `"PriceClass_100"` | CloudFront price class |
 | `enable_security_headers` | bool | `true` | Attach the managed security headers policy |
 | `error_document_path` | string | `"/error.html"` | Page returned with 404 for missing content |
+| `error_response_code` | number | `404` | Status sent with `error_document_path`. `200` is for a single-page app whose `error_document_path` is `/index.html` |
 | `tags` | map(string) | `{}` | Extra tags for every resource |
 
 ## Outputs
