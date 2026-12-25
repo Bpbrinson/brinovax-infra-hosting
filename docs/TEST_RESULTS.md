@@ -197,6 +197,31 @@ What this run changed in the tooling: the site's build script also copies a `.js
 
 Not tested for this site: a rollback of prod, and delivery of its contact form, which is a separate service that was not moved. The older hosting has not been removed yet.
 
+### Third site onboarded by migration (2026-12-25)
+
+A third site, `brinovax.com`, was moved onto the platform from older hosting in the same AWS account. It is the maintainer's own business site. Unlike the first two, it is a single-page app built with Vite, and it is served on two hostnames, `brinovax.com` and `www.brinovax.com`. The site was unavailable during the cutover, as planned; the downtime was longer than it needed to be because the old hostnames were released before the new configuration was ready.
+
+| Test | Result |
+|---|---|
+| Module change for extra hostnames and a configurable error status | `modules/cloudfront` tests went from 10 to 16 runs, all passing. `terraform plan` in the four existing site folders reported `No changes.` before the change was merged |
+| Offline suite, `tests/run-offline.sh` | 25 of 25 steps, 54 Terraform test runs |
+| Terraform apply, dev and prod (by the maintainer) | 17 resources added in dev and 20 in prod, none changed or destroyed. Prod has three more because of the second hostname: one certificate validation record and two alias records. Follow-up plans report `No changes.` |
+| Deploy pipeline, push to `main` (dev only) | Build (lint, type check, 14 unit tests, Vite build), deploy and smoke test succeeded; promote job skipped as designed. [Run](https://github.com/Bpbrinson/brinovax-public-website/actions/runs/51815892099) |
+| Deploy pipeline, manual run (dev, then promote to prod) | All three jobs succeeded; dev and prod served the same commit. [Run](https://github.com/Bpbrinson/brinovax-public-website/actions/runs/51820671819) |
+| Deployed files compared with a local build of `main` | Script, stylesheet and image byte-identical on prod |
+| Both hostnames and dev, six routes each opened directly | 200 on all; HTTP redirects to HTTPS; HSTS present |
+| `tests/smoke-test.sh`, prod | 8 passed, 1 failed. The failure is the missing-page check, which expects 404; a single-page app answers 200 by design. The script now has an `SPA=1` option for this |
+| `tests/aws-readonly-checks.sh` | 35 passed, 0 failed |
+| `tests/iam-isolation-checks.sh` | 52 passed, 0 failed |
+| Live isolation test (dev role against prod) | Passed; no `isolation-test.txt` in the prod bucket afterwards. [Run](https://github.com/Bpbrinson/brinovax-public-website/actions/runs/51827273420) |
+| Browser check at desktop and phone widths, both hostnames and dev | No script errors, no failed requests and no sideways scroll. `/pricing` opened directly shows the pricing page |
+| Mail and other DNS records in the shared zone | All still present after the cutover |
+| Rollback workflow, dev back to the previous commit, then forward again | Both runs passed in about one minute each, and dev ended on the current commit. Prod was not touched. [Back](https://github.com/Bpbrinson/brinovax-public-website/actions/runs/51829595659), [forward](https://github.com/Bpbrinson/brinovax-public-website/actions/runs/51829806899) |
+
+What this run changed in the tooling: the CloudFront and wrapper modules gained `additional_domain_names` and `error_response_code`; the site's build script runs `npm ci`, lint, the type check, the unit tests and the Vite build; its smoke test checks that routes opened directly return 200 and has no 404 check.
+
+Not tested for this site: a rollback of prod, sending or receiving a test email after the cutover, and delivery of its contact form, which is a separate service that was not moved. The older hosting has not been removed yet. With a 200 answer for every path, a mistyped address is not reported as missing to search engines or monitors; that is the trade-off of this setting.
+
 Still not tested after this: a rollback of **prod** (only dev was rolled back), any restore from the disaster recovery document, receipt of a budget alert email, and the plan role and drift workflow (the role has not been created).
 
 ## 7. Not tested before deployment
@@ -213,4 +238,4 @@ This table is the record as of 2026-12-06, before deployment. Section 6 lists wh
 | State lock with two concurrent runs | Needs an apply held at its prompt | P1-4 |
 | Restoring an object or state file from an S3 version | A restore changes live data | [DISASTER_RECOVERY.md](DISASTER_RECOVERY.md) |
 | Budget alert delivery | Needs your mailbox | P1-5 |
-| A second real customer end to end | Would create paid resources and DNS records. A second site was onboarded on 2026-12-24; see section 6. | [CUSTOMER_ONBOARDING.md](CUSTOMER_ONBOARDING.md) |
+| A second real customer end to end | Would create paid resources and DNS records. Two more sites were onboarded on 2026-12-24 and 2026-12-25; see section 6. | [CUSTOMER_ONBOARDING.md](CUSTOMER_ONBOARDING.md) |

@@ -10,7 +10,11 @@ cd "$(dirname "$0")/.."
 
 DIRS="bootstrap platform/ci-roles customers/*/dev customers/*/prod modules/*"
 
-if terraform fmt -check -recursive >/dev/null; then pass "terraform fmt -check -recursive"; else fail "terraform fmt -check -recursive" "run: terraform fmt -recursive"; fi
+# Only this repository's own folders. A website repository cloned inside
+# customers/<site>/ is a separate repository and is not checked here.
+FMT_DIRS="bootstrap platform modules $(ls -d customers/*/dev customers/*/prod 2>/dev/null | tr '\n' ' ')"
+# shellcheck disable=SC2086
+if terraform fmt -check -recursive $FMT_DIRS >/dev/null; then pass "terraform fmt -check -recursive"; else fail "terraform fmt -check -recursive" "run: terraform fmt -recursive $FMT_DIRS"; fi
 
 for dir in $DIRS; do
   [ -d "$dir" ] || continue

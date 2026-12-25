@@ -16,9 +16,9 @@ Secure static website hosting on AWS, built with Terraform and GitHub Actions.
 | **Technologies** | Terraform, Amazon S3, CloudFront, ACM, Route 53, IAM, GitHub Actions with OIDC, Bash |
 | **Security** | No public bucket access, a bucket policy limited to one distribution, HTTPS only, managed security headers, no AWS keys stored in GitHub, and one deploy role per environment limited to one bucket and one distribution |
 | **Automation** | Website: build once, deploy to development, smoke test, then promote the same build to production. Terraform: checked in CI when infrastructure files change, then planned and applied by hand. |
-| **Deployed and tested** | Two sites are live in development and production: the maintainer's own portfolio, and a second site that belongs to another owner and is managed and updated by the maintainer. 36 Terraform tests, 35 live configuration checks, 52 IAM policy simulations, and a live test in which the development role was refused on production. Rollback was tested on development only. |
+| **Deployed and tested** | Three sites are live in development and production: the maintainer's own portfolio, the maintainer's own business site, and a site that belongs to another owner and is managed and updated by the maintainer. 54 Terraform tests, 35 live configuration checks, 52 IAM policy simulations, and a live test in which the development role was refused on production. Rollback was tested on development only. |
 
-It has not hosted a paying customer. A second site's configuration was generated and validated offline, but no second site has been deployed. What was tested, and what was not, is in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md). Open risks are in [docs/SECURITY.md](docs/SECURITY.md).
+It has not hosted a paying customer. What was tested, and what was not, is in [docs/TEST_RESULTS.md](docs/TEST_RESULTS.md). Open risks are in [docs/SECURITY.md](docs/SECURITY.md).
 
 **How it was built.** I led the architecture and implementation of this AWS hosting platform, made the infrastructure decisions documented in [docs/DECISIONS.md](docs/DECISIONS.md), reviewed Terraform plans, performed infrastructure deployments, and maintain both environments. I used AI coding assistance to develop and review portions of the Terraform configuration, automated tests, GitHub Actions workflows, and documentation. I remain responsible for understanding, validating, and operating the infrastructure.
 
@@ -95,7 +95,7 @@ More detail: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 - **Isolated, locked state.** One state file per environment in a versioned, encrypted bucket, with locking.
 - **Build once, promote.** Production receives the exact artifact that passed the smoke test on dev.
 - **Reusable.** One wrapper module defines an environment. A script generates a new customer's dev and prod configuration from a template.
-- **Tested offline.** 36 Terraform test runs check policies and wiring without AWS credentials.
+- **Tested offline.** 54 Terraform test runs check policies and wiring without AWS credentials.
 
 ## 6. Repository structure
 
@@ -199,7 +199,7 @@ The limit: both environments share one AWS account, one state bucket and one DNS
 
 | Layer | Tool | Latest result |
 |---|---|---|
-| Format, validation, unit tests | `tests/run-offline.sh` | 17 of 17 steps, 36 Terraform test runs |
+| Format, validation, unit tests | `tests/run-offline.sh` | 25 of 25 steps, 54 Terraform test runs |
 | Lint and security scan | TFLint, Trivy | Clean; three accepted findings |
 | Live configuration | `tests/aws-readonly-checks.sh` | 35 of 35 |
 | IAM isolation | `tests/iam-isolation-checks.sh` (policy simulator) | 52 of 52 |
@@ -241,7 +241,7 @@ Recorded as ADRs in [docs/DECISIONS.md](docs/DECISIONS.md). The ones that shape 
 - **One AWS account and one region** for all environments. No cross-region copy of state.
 - **Custom domains must be in Route 53** in the same account.
 - **No uptime alerting and no access logs.**
-- **Two sites have been onboarded.** The first is the maintainer's own. The second belongs to another owner, is managed by the maintainer, and was moved from older hosting in the same AWS account on 2026-12-24. The procedure has not been used for a site whose domain or DNS is outside this account.
+- **Three sites have been onboarded.** Two are the maintainer's own. The third belongs to another owner and is managed by the maintainer. Two of the three were moved from older hosting in the same AWS account, on 2026-12-24 and 2026-12-25. The procedure has not been used for a site whose domain or DNS is outside this account.
 - **Static content only**, and only the root path gets an automatic `index.html`.
 
 ## 17. Planned improvements
