@@ -52,6 +52,8 @@ jobs:
           - customers/brandon_portfolio/prod
           - customers/kyzzle_kickz/dev
           - customers/kyzzle_kickz/prod
+          - customers/brinovax_website/dev
+          - customers/brinovax_website/prod
     defaults:
       run:
         working-directory: ${{ matrix.directory }}
