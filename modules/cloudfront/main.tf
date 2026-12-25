@@ -44,6 +44,10 @@ resource "aws_acm_certificate" "site_certificate" {
   domain_name       = var.domain_name
   validation_method = "DNS"
 
+  # Extra hostnames go on the same certificate. Null (not an empty list) when
+  # there are none, so certificates that already exist show no change.
+  subject_alternative_names = length(var.additional_domain_names) > 0 ? var.additional_domain_names : null
+
   tags = merge(var.tags, {
     Customer    = var.customer_name
     Environment = var.environment
@@ -102,8 +106,7 @@ resource "aws_cloudfront_distribution" "site_distribution" {
   http_version        = "http2and3"
 
   # Hostnames this distribution answers for, besides its *.cloudfront.net name
-  aliases = local.use_custom_domain ? [var.domain_name] : null
-
+  aliases = local.use_custom_domain ? concat([var.domain_name], var.additional_domain_names) : null
   # Where CloudFront fetches content from: the private bucket, via the OAC
   origin {
     origin_id                = local.origin_id
@@ -132,7 +135,7 @@ resource "aws_cloudfront_distribution" "site_distribution" {
 
     content {
       error_code            = custom_error_response.value
-      response_code         = 404
+      response_code         = var.error_response_code
       response_page_path    = var.error_document_path
       error_caching_min_ttl = 60
     }
@@ -177,6 +180,26 @@ resource "aws_route53_record" "site_alias" {
   zone_id = var.hosted_zone_id
   name    = var.domain_name
   type    = each.value
+
+  alias {
+    name                   = aws_cloudfront_distribution.site_distribution.domain_name
+    zone_id                = aws_cloudfront_distribution.site_distribution.hosted_zone_id
+    evaluate_target_health = false
+  }
+}
+
+# The same pair of alias records for each extra hostname. This is a separate
+# resource so the records of the primary hostname keep their addresses in
+# state (site_alias["A"] and site_alias["AAAA"]) and are never recreated.
+resource "aws_route53_record" "additional_site_alias" {
+  for_each = {
+    for pair in setproduct(var.additional_domain_names, ["A", "AAAA"]) :
+    "${pair[0]}/${pair[1]}" => { name = pair[0], type = pair[1] }
+  }
+
+  zone_id = var.hosted_zone_id
+  name    = each.value.name
+  type    = each.value.type
 
   alias {
     name                   = aws_cloudfront_distribution.site_distribution.domain_name

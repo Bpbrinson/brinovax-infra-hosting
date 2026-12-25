@@ -179,3 +179,95 @@ run "rejects_error_path_without_leading_slash" {
 
   expect_failures = [var.error_document_path]
 }
+
+run "extra_hostnames_are_added_to_the_distribution_and_dns" {
+  command = plan
+
+  variables {
+    domain_name             = "example.com"
+    additional_domain_names = ["www.example.com"]
+  }
+
+  assert {
+    condition     = aws_cloudfront_distribution.site_distribution.aliases == toset(["example.com", "www.example.com"])
+    error_message = "The distribution must answer for the primary and the extra hostname."
+  }
+
+  assert {
+    condition     = aws_acm_certificate.site_certificate[0].subject_alternative_names == toset(["www.example.com"])
+    error_message = "The extra hostname must be on the certificate."
+  }
+
+  assert {
+    condition     = toset(keys(aws_route53_record.site_alias)) == toset(["A", "AAAA"])
+    error_message = "The primary hostname's records must keep the keys A and AAAA."
+  }
+
+  assert {
+    condition     = toset(keys(aws_route53_record.additional_site_alias)) == toset(["www.example.com/A", "www.example.com/AAAA"])
+    error_message = "Each extra hostname must get an A and an AAAA alias record."
+  }
+}
+
+run "no_extra_hostnames_means_no_extra_records" {
+  command = plan
+
+  assert {
+    condition     = length(aws_route53_record.additional_site_alias) == 0
+    error_message = "Without extra hostnames no extra DNS record may be created."
+  }
+}
+
+run "rejects_extra_hostnames_without_a_domain" {
+  command = plan
+
+  variables {
+    domain_name             = null
+    hosted_zone_id          = null
+    additional_domain_names = ["www.example.com"]
+  }
+
+  expect_failures = [var.additional_domain_names]
+}
+
+run "rejects_extra_hostname_that_repeats_the_domain" {
+  command = plan
+
+  variables {
+    additional_domain_names = ["www.example.com"]
+  }
+
+  expect_failures = [var.additional_domain_names]
+}
+
+run "single_page_app_serves_index_with_200" {
+  command = plan
+
+  variables {
+    error_document_path = "/index.html"
+    error_response_code = 200
+  }
+
+  assert {
+    condition     = length(aws_cloudfront_distribution.site_distribution.custom_error_response) == 2
+    error_message = "403 and 404 from the origin must both be mapped."
+  }
+
+  assert {
+    condition = alltrue([
+      for r in aws_cloudfront_distribution.site_distribution.custom_error_response :
+      r.response_code == 200 && r.response_page_path == "/index.html"
+    ])
+    error_message = "Origin errors must be served as /index.html with a 200 status."
+  }
+}
+
+run "rejects_unsupported_error_response_code" {
+  command = plan
+
+  variables {
+    error_response_code = 500
+  }
+
+  expect_failures = [var.error_response_code]
+}

@@ -24,6 +24,12 @@ variable "domain_name" {
   default     = null
 }
 
+variable "additional_domain_names" {
+  description = "Extra hostnames served by the same distribution, for example www.example.com next to example.com. They must be in the same hosted zone as domain_name"
+  type        = list(string)
+  default     = []
+}
+
 variable "hosted_zone_id" {
   description = "Id of the Route 53 hosted zone that holds domain_name. Required when domain_name is set"
   type        = string
@@ -75,6 +81,12 @@ variable "error_document_path" {
   description = "Page returned with a 404 status for missing content. Null passes origin errors through"
   type        = string
   default     = "/error.html"
+}
+
+variable "error_response_code" {
+  description = "Status sent with error_document_path: 404, or 200 for a single-page app whose error_document_path is /index.html"
+  type        = number
+  default     = 404
 }
 
 variable "tags" {
