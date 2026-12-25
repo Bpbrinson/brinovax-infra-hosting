@@ -68,6 +68,8 @@ jobs:
           - customers/brandon_portfolio/prod
           - customers/kyzzle_kickz/dev
           - customers/kyzzle_kickz/prod
+          - customers/brinovax_website/dev
+          - customers/brinovax_website/prod
           - modules/s3-static-site
           - modules/cloudfront
           - modules/github-deploy-role
